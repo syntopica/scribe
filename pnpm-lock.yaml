@@ -175,11 +175,11 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))
       '@syntopica/prettier-config':
-        specifier: ^0.3.0
-        version: 0.3.0(prettier-plugin-css-order@2.2.0(postcss@8.5.31)(prettier@3.9.10))(prettier-plugin-organize-imports@4.3.0(@typescript/typescript6@6.0.2)(prettier@3.9.10))(prettier@3.9.10)
-      '@syntopica/tsconfig':
         specifier: ^0.3.1
-        version: 0.3.1
+        version: 0.3.1(prettier-plugin-css-order@2.2.0(postcss@8.5.31)(prettier@3.9.10))(prettier-plugin-organize-imports@4.3.0(@typescript/typescript6@6.0.2)(prettier@3.9.10))(prettier@3.9.10)
+      '@syntopica/tsconfig':
+        specifier: ^0.3.2
+        version: 0.3.2
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -202,8 +202,8 @@ importers:
         specifier: ^3.3.2
         version: 3.3.2(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))
       eslint-plugin-code-policy:
-        specifier: ^0.9.1
-        version: 0.9.1(@typescript/typescript6@6.0.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+        specifier: ^0.9.2
+        version: 0.9.2(@typescript/typescript6@6.0.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
       eslint-plugin-import-x:
         specifier: ^4.17.1
         version: 4.17.1(@typescript-eslint/utils@8.72.0(@typescript/typescript6@6.0.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0))(eslint-import-resolver-node@0.3.9(supports-color@7.2.0))(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
@@ -511,8 +511,8 @@ packages:
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284':
     resolution: {integrity: sha512-ruk3blMs9BE9RNSp9LPpWZAIjxJmq4Cp00E3cELIHz7Kym3WxdWGRlKOMYLRQ5tJg/de7jN5AtEElY3bGIfTcw==}
 
-  '@syntopica/prettier-config@0.3.0':
-    resolution: {integrity: sha512-iWXfgAPMSjW37ncjoWUiIFcQ4ysMhkBIKZD1dRbvAMu+IrpWR2PZy1+KnLAbDTg360dM/W+IEmLw2O6S0nH6BA==}
+  '@syntopica/prettier-config@0.3.1':
+    resolution: {integrity: sha512-hCwiDrZdXitOWKN6df2h/AY7iDTaV4KtRf/JNWBuoXOmhiJ1ifrbxtogg2WglSgOXeWEQE43qGrrmR68cjVwBQ==}
     engines: {node: '>=20'}
     peerDependencies:
       prettier: '>=3.0.0'
@@ -526,8 +526,8 @@ packages:
       prettier-plugin-tailwindcss:
         optional: true
 
-  '@syntopica/tsconfig@0.3.1':
-    resolution: {integrity: sha512-znaPEBFpMHy0GA7xqPv6oZaWEce2B/tG6OBE1q9K3OZZvKcfjI4GgouefDLwRJvLBjAZfgdi5w7+GcK/n0nPLA==}
+  '@syntopica/tsconfig@0.3.2':
+    resolution: {integrity: sha512-EV6+1ZWsvsIqbyHMPZ3qiBawe75t7Fb/BwDNlXdaYAdsiqA5jcpRk70QDe9GBLFAIoWkrHPrpGstQIwtVm3low==}
     engines: {node: '>=20'}
 
   '@tybys/wasm-util@0.10.4':
@@ -1172,8 +1172,8 @@ packages:
     peerDependencies:
       eslint: '>=9.0.0'
 
-  eslint-plugin-code-policy@0.9.1:
-    resolution: {integrity: sha512-LmmWocP3xJCWHUcrhHLcx0nlRM2uvpmpwDoA7TZU5PdQfKw1vhIcY9rzL7H5j6r+8KUf2NCKgSLks9InD2yA1A==}
+  eslint-plugin-code-policy@0.9.2:
+    resolution: {integrity: sha512-VFJ6sihaGp6nxfgTGY15CPli8Cc7IY7ZLgrJjiVTKnUI7Vos9Jj0wgbcY4KxChBz0ZK24dNu88/t3899t6uFAg==}
     engines: {node: '>=20'}
     peerDependencies:
       eslint: '>=9.0.0'
@@ -1970,13 +1970,13 @@ snapshots:
 
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284': {}
 
-  '@syntopica/prettier-config@0.3.0(prettier-plugin-css-order@2.2.0(postcss@8.5.31)(prettier@3.9.10))(prettier-plugin-organize-imports@4.3.0(@typescript/typescript6@6.0.2)(prettier@3.9.10))(prettier@3.9.10)':
+  '@syntopica/prettier-config@0.3.1(prettier-plugin-css-order@2.2.0(postcss@8.5.31)(prettier@3.9.10))(prettier-plugin-organize-imports@4.3.0(@typescript/typescript6@6.0.2)(prettier@3.9.10))(prettier@3.9.10)':
     dependencies:
       prettier: 3.9.10
       prettier-plugin-css-order: 2.2.0(postcss@8.5.31)(prettier@3.9.10)
       prettier-plugin-organize-imports: 4.3.0(@typescript/typescript6@6.0.2)(prettier@3.9.10)
 
-  '@syntopica/tsconfig@0.3.1': {}
+  '@syntopica/tsconfig@0.3.2': {}
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
@@ -2059,8 +2059,8 @@ snapshots:
 
   '@typescript-eslint/project-service@8.72.0(@typescript/typescript6@6.0.2)(supports-color@7.2.0)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.72.1(@typescript/typescript6@6.0.2)
-      '@typescript-eslint/types': 8.72.1
+      '@typescript-eslint/tsconfig-utils': 8.73.0(@typescript/typescript6@6.0.2)
+      '@typescript-eslint/types': 8.73.0
       debug: 4.4.3(supports-color@7.2.0)
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
@@ -2595,7 +2595,7 @@ snapshots:
       is-glob: 4.0.3
       micromatch: 4.0.8
 
-  eslint-plugin-code-policy@0.9.1(@typescript/typescript6@6.0.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2):
+  eslint-plugin-code-policy@0.9.2(@typescript/typescript6@6.0.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
       '@typescript-eslint/utils': 8.73.0(@typescript/typescript6@6.0.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
       eslint: 10.14.0(jiti@2.7.0)(supports-color@7.2.0)
