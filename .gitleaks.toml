@@ -1,0 +1,15 @@
+# Gitleaks configuration for the pre-push secrets gate (lefthook).
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberately fake credential literals in the redaction tests"
+# These files exist to prove the archive redaction removes credential-shaped
+# strings, so their fixtures are credential-shaped by design (synthetic, never
+# real values).
+paths = [
+  '''scripts/lib/conversations/CONVERSATION_ARCHIVE_REDACTION_TEST\.ts''',
+  '''scripts/lib/conversations/fixtures/REDACTION_FIXTURE_SECRET\.ts''',
+  '''scripts/lib/conversations/opensPrivateKeyBlock\.ts''',
+]
