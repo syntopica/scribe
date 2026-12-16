@@ -135,10 +135,7 @@ void test('a plan over a segment with a damaged footer reports no match', async 
   await fs.chmod(path, 0o600)
   await fs.writeFile(
     path,
-    text.replace(
-      /"payloadSha256":"[a-f0-9]{4}/u,
-      '"payloadSha256":"0000',
-    ),
+    text.replace(/"payloadSha256":"[a-f0-9]{4}/u, '"payloadSha256":"0000'),
   )
   const unproven = new Set<string>()
   await assert.rejects(plan(unproven), /payload does not match/u)
