@@ -16,4 +16,9 @@ pre-push:
     1-secrets:
       run: gitleaks detect --no-banner --redact
     2-gate:
-      run: pnpm run check
+      run: pnpm run check:ci
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}

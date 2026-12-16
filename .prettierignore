@@ -1,4 +1,5 @@
 node_modules/
+todo/
 dist/
 pnpm-lock.yaml
 .codegraph/

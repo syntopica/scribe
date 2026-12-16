@@ -47,12 +47,12 @@ export default tseslint.config(
         ...globals.node,
       },
       parserOptions: {
-        projectService: true,
+        // knip.config.ts sits outside tsconfig.json.
+        projectService: { allowDefaultProject: ['knip.config.ts'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
-      'unicorn/filename-case': 'off',
       // Hard bans / high-signal correctness
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
@@ -138,6 +138,7 @@ export default tseslint.config(
       'unicorn/prefer-optional-catch-binding': 'error',
       'unicorn/no-null': 'off',
       'unicorn/prevent-abbreviations': 'off',
+      // check-file owns file names, per directory.
       'unicorn/filename-case': 'off',
 
       /**
@@ -218,6 +219,25 @@ export default tseslint.config(
           'scripts/**/': 'KEBAB_CASE',
         },
       ],
+    },
+  },
+
+  // The default compiler options behind allowDefaultProject do not resolve its
+  // imports, so every typed rule misfires on it.
+  {
+    files: ['knip.config.ts'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+
+  // dependency-cruiser loads CommonJS config only.
+  {
+    files: ['.dependency-cruiser.cjs'],
+    languageOptions: {
+      globals: {
+        __filename: 'readonly',
+        module: 'writable',
+        require: 'readonly',
+      },
     },
   },
 

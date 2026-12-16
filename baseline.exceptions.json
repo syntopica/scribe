@@ -1,0 +1,11 @@
+{
+  "eslint:presets": {
+    "reason": "Same hand-assembled ESLint config as the agents repository it was split from. The composed presets were compared there on 2026-08-31 and left out; techniques are copied over one at a time.",
+    "expires": "2027-06-30"
+  },
+  "npm:packages": {
+    "reason": "The composed ESLint presets are not used here; see eslint:presets.",
+    "expires": "2027-06-30",
+    "subject": "@syntopica/eslint-config"
+  }
+}
