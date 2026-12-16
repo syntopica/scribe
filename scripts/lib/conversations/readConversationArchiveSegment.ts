@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
-import { CONVERSATION_BASE_GENERATION_ID } from './constants/CONVERSATION_BASE_GENERATION_ID'
+import { assertConversationSegmentGeneration } from './assertConversationSegmentGeneration'
 import { hashText } from './hashText'
 import type { ConversationArchiveGeneration } from './types/ConversationArchiveGeneration'
 import { validateConversationSegment } from './validators/validateConversationSegment'
@@ -28,16 +28,10 @@ export const readConversationArchiveSegment = async (options: {
   }
 
   const { header, entries } = validateConversationSegment(text)
-  if (header.generationId === CONVERSATION_BASE_GENERATION_ID) {
-    if (!options.generation.baseSegmentSha256.includes(options.sha256)) {
-      throw new Error(
-        `base segment ${options.sha256} is not named by this generation`,
-      )
-    }
-  } else if (header.generationId !== options.generation.generationId) {
-    throw new Error(
-      `segment ${options.sha256} belongs to generation ${header.generationId}`,
-    )
-  }
+  assertConversationSegmentGeneration(
+    header,
+    options.sha256,
+    options.generation,
+  )
   return { header, entries, text, path }
 }

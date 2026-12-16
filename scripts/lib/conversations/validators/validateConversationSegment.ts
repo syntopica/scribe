@@ -1,6 +1,7 @@
 import { hashText } from '../hashText'
+import { parseConversationSegmentFooter } from '../parseConversationSegmentFooter'
+import { parseConversationSegmentHeader } from '../parseConversationSegmentHeader'
 import type { ConversationFragmentEntry } from '../types/ConversationFragmentEntry'
-import type { ConversationSegmentFooter } from '../types/ConversationSegmentFooter'
 import type { ConversationSegmentHeader } from '../types/ConversationSegmentHeader'
 import { parseConversationSegmentLines } from './parseConversationSegmentLines'
 import { validateConversationSegmentEntry } from './validateConversationSegmentEntry'
@@ -27,26 +28,8 @@ export const validateConversationSegment = (
     throw new Error('segment is missing its header or footer')
   }
 
-  const header = JSON.parse(headerLine) as unknown
-  if (
-    typeof header !== 'object' ||
-    header === null ||
-    (header as { kind?: unknown }).kind !== 'rocket-agents-conversation-segment'
-  ) {
-    throw new Error('segment header is not a conversation segment')
-  }
-  const footer = JSON.parse(footerLine) as unknown
-  if (
-    typeof footer !== 'object' ||
-    footer === null ||
-    (footer as { kind?: unknown }).kind !==
-      'rocket-agents-conversation-segment-footer'
-  ) {
-    throw new Error('segment does not end with a footer')
-  }
-
-  const validHeader = header as ConversationSegmentHeader
-  const validFooter = footer as ConversationSegmentFooter
+  const validHeader = parseConversationSegmentHeader(headerLine)
+  const validFooter = parseConversationSegmentFooter(footerLine)
   const payload = `${lines.slice(0, -1).join('\n')}\n`
   if (hashText(payload) !== validFooter.payloadSha256) {
     throw new Error(

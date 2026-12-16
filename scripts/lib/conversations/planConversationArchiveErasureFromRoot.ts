@@ -1,10 +1,10 @@
 import { collectKnownSecretValues } from './collectKnownSecretValues'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
+import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { noteConversationRedactionTarget } from './noteConversationRedactionTarget'
 import { planConversationArchiveErasure } from './planConversationArchiveErasure'
 import { readConversationArchiveGeneration } from './readConversationArchiveGeneration'
-import { readConversationArchiveSegment } from './readConversationArchiveSegment'
 import type { ConversationFragmentEntry } from './types/ConversationFragmentEntry'
 import type { ConversationFragmentReference } from './types/ConversationFragmentReference'
 import type { PlanConversationArchiveErasureFromRootOptions } from './types/PlanConversationArchiveErasureFromRootOptions'
@@ -12,7 +12,7 @@ import type { PlanConversationArchiveErasureFromRootOptions } from './types/Plan
 /**
  * Plan an erasure against the archive's current generation, in bounded memory.
  *
- * Segments are read one at a time and only each entry's conversation id and
+ * Segments are streamed one entry at a time and only each entry's conversation id and
  * fragment hash are kept, so the plan costs a few dozen bytes per fragment
  * rather than the corpus. Every segment is read through the generation
  * barrier: a plan computed over a segment from another generation would bind
@@ -39,10 +39,9 @@ export const planConversationArchiveErasureFromRoot = async (
   const redacting = options.reason === 'redaction'
   const targets = {
     redactable: [] as string[],
-    ...(options.unredactableConversationIds === undefined
-      ? {}
-      : { unredactableConversationIds: options.unredactableConversationIds }),
+    unredactableConversationIds: new Set<string>(),
   }
+  const matched = new Set<string>()
   const requested = (entry: ConversationFragmentEntry) =>
     requestedConversations.has(entry.conversationId) ||
     requestedFragments.has(entry.fragmentSha256)
@@ -57,26 +56,27 @@ export const planConversationArchiveErasureFromRoot = async (
       : [],
   )
   const entries: ConversationFragmentReference[] = []
-  for (const sha256 of present) {
-    const segment = await readConversationArchiveSegment({
-      segmentsDirectory: segments,
-      sha256,
-      generation,
-    })
-    for (const entry of segment.entries) {
-      entries.push({
-        conversationId: entry.conversationId,
-        fragmentSha256: entry.fragmentSha256,
-      })
-      const conversationRequested = requestedConversations.has(
-        entry.conversationId,
-      )
-      if (conversationRequested)
-        options.matchedConversationIds?.add(entry.conversationId)
-      if (redacting && requested(entry))
-        noteConversationRedactionTarget(entry, targets, redactKnown)
-    }
-  }
+  for (const sha256 of present)
+    await forEachConversationArchiveSegmentEntry(
+      { segmentsDirectory: segments, sha256, generation },
+      (entry) => {
+        entries.push({
+          conversationId: entry.conversationId,
+          fragmentSha256: entry.fragmentSha256,
+        })
+        const conversationRequested = requestedConversations.has(
+          entry.conversationId,
+        )
+        if (conversationRequested) matched.add(entry.conversationId)
+        if (redacting && requested(entry))
+          noteConversationRedactionTarget(entry, targets, redactKnown)
+      },
+    )
+  // A segment proves itself only after its last entry, so the caller's sets
+  // are filled once every segment has.
+  for (const id of matched) options.matchedConversationIds?.add(id)
+  for (const id of targets.unredactableConversationIds)
+    options.unredactableConversationIds?.add(id)
   return planConversationArchiveErasure({
     entries,
     segmentSha256: present,

@@ -1,10 +1,10 @@
 import { collectKnownSecretValues } from './collectKnownSecretValues'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
+import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
 import { hashConversationFragment } from './hashConversationFragment'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { listRecordRedactedSpans } from './listRecordRedactedSpans'
 import { readConversationArchiveGenerationManifest } from './readConversationArchiveGenerationManifest'
-import { readConversationArchiveSegment } from './readConversationArchiveSegment'
 import { redactConversationRecord } from './redactConversationRecord'
 import type { ReadConversationRedactionReplacementsOptions } from './types/ReadConversationRedactionReplacementsOptions'
 
@@ -38,21 +38,19 @@ export const readConversationRedactionReplacements = async (
   const replaced = new Map<string, string>()
   const spans = new Set<string>()
   const stillRedactable = new Set<string>()
-  for (const sha256 of present) {
-    const segment = await readConversationArchiveSegment({
-      segmentsDirectory: segments,
-      sha256,
-      generation,
-    })
-    for (const entry of segment.entries) {
-      if (!options.planned.has(entry.fragmentSha256)) continue
-      const replacement = redactConversationRecord(entry.record, redactKnown)
-      const replacementSha256 = hashConversationFragment(replacement)
-      replaced.set(entry.fragmentSha256, replacementSha256)
-      if (redactConversationRecord(replacement, redactKnown) !== replacement)
-        stillRedactable.add(replacementSha256)
-      for (const span of listRecordRedactedSpans(entry.record)) spans.add(span)
-    }
-  }
+  for (const sha256 of present)
+    await forEachConversationArchiveSegmentEntry(
+      { segmentsDirectory: segments, sha256, generation },
+      (entry) => {
+        if (!options.planned.has(entry.fragmentSha256)) return
+        const replacement = redactConversationRecord(entry.record, redactKnown)
+        const replacementSha256 = hashConversationFragment(replacement)
+        replaced.set(entry.fragmentSha256, replacementSha256)
+        if (redactConversationRecord(replacement, redactKnown) !== replacement)
+          stillRedactable.add(replacementSha256)
+        for (const span of listRecordRedactedSpans(entry.record))
+          spans.add(span)
+      },
+    )
   return { replaced, spans, stillRedactable }
 }

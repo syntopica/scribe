@@ -1,6 +1,6 @@
+import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { readConversationArchiveGenerationManifest } from './readConversationArchiveGenerationManifest'
-import { readConversationArchiveSegment } from './readConversationArchiveSegment'
 
 /**
  * Every fragment hash one generation holds, read through its barrier.
@@ -26,12 +26,13 @@ export const readConversationGenerationFragmentHashes = async (
   const fragments = new Set<string>()
   for (const sha256 of present) {
     try {
-      const segment = await readConversationArchiveSegment({
-        segmentsDirectory: segments,
-        sha256,
-        generation,
-      })
-      for (const entry of segment.entries) fragments.add(entry.fragmentSha256)
+      // Counted only once the whole segment has proved itself.
+      const hashes: string[] = []
+      await forEachConversationArchiveSegmentEntry(
+        { segmentsDirectory: segments, sha256, generation },
+        (entry) => hashes.push(entry.fragmentSha256),
+      )
+      for (const hash of hashes) fragments.add(hash)
     } catch (error) {
       problems.push(
         `generation ${generationId}: segment ${sha256}: ${
