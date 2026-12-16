@@ -43,6 +43,15 @@ void test('the sweep removes dead and old directories and keeps the rest', async
       'not a pid',
       1000,
     )
+    const oldInUse = await makeImportDirectoryFixture(
+      root,
+      'in-use',
+      undefined,
+      2 * IMPORT_DIRECTORY_MIN_AGE_MS,
+    )
+    // SQLite writes into a file that is already there, which leaves the directory's own time alone.
+    const now = new Date()
+    await utimes(join(oldInUse, 'capture.sqlite'), now, now)
     const unrelated = join(root, 'other-directory')
     await mkdir(unrelated)
     const old = new Date(Date.now() - 30 * IMPORT_DIRECTORY_MIN_AGE_MS)
@@ -62,9 +71,16 @@ void test('the sweep removes dead and old directories and keeps the rest', async
     )
     assert.equal(await pathExists(dead), false)
     assert.equal(await pathExists(oldUnmarked), false)
-    for (const kept of [live, youngUnmarked, garbage, unrelated, unrelatedFile])
+    for (const kept of [
+      live,
+      youngUnmarked,
+      garbage,
+      oldInUse,
+      unrelated,
+      unrelatedFile,
+    ])
       assert.equal(await pathExists(kept), true, kept)
-    assert.equal(logs.length, 3)
+    assert.equal(logs.length, 4)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

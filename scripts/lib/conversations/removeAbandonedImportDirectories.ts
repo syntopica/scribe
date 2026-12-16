@@ -1,10 +1,11 @@
-import { readdir, readFile, rm, stat } from 'node:fs/promises'
+import { readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { IMPORT_DIRECTORY_MIN_AGE_MS } from './constants/IMPORT_DIRECTORY_MIN_AGE_MS'
 import { IMPORT_DIRECTORY_PREFIX } from './constants/IMPORT_DIRECTORY_PREFIX'
 import { IMPORT_OWNER_FILE } from './constants/IMPORT_OWNER_FILE'
 import { isProcessGone } from './isProcessGone'
+import { readNewestModificationTime } from './readNewestModificationTime'
 import type { RemoveAbandonedImportDirectoriesOptions } from './types/RemoveAbandonedImportDirectoriesOptions'
 
 /**
@@ -14,7 +15,8 @@ import type { RemoveAbandonedImportDirectoriesOptions } from './types/RemoveAban
  * Conservative by design, since this deletes data. A directory is removed only
  * when its owner file names a process that is gone, or, for a directory with no
  * usable owner file (one that predates the marker, or one whose run has not
- * written it yet), when it has not been touched for a day. A live or recycled
+ * written it yet), when neither it nor a file in it has been
+ * written for a day. A live or recycled
  * process id, a young unmarked directory, or any error reading one keeps it,
  * and the keep is logged. Only entries that are directories and start with the
  * import prefix are looked at.
@@ -39,7 +41,8 @@ export const removeAbandonedImportDirectories = async (
       const abandoned =
         pid > 0
           ? isProcessGone(pid)
-          : now - (await stat(path)).mtimeMs > IMPORT_DIRECTORY_MIN_AGE_MS
+          : now - (await readNewestModificationTime(path)) >
+            IMPORT_DIRECTORY_MIN_AGE_MS
       if (!abandoned) {
         log(`kept import directory ${path}: its owner may still be running`)
         continue
