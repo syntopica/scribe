@@ -57,6 +57,16 @@ Atrium's `atrium erase --plan <file>` reads `conversationIds`.
 | `conversationIds`  | string[], sorted                            | every conversation the plan removes any fragment of, including one that keeps other fragments: a synthesis built from an erased fragment carries its text either way   |
 | `conversations`    | object[]                                    | per conversation: `conversationId`, `removedFragmentSha256` (sorted), `removesConversation` (true when nothing of it remains); same order and ids as `conversationIds` |
 
+**Tool-invocation line** (`export.jsonl`). A tool call from Claude Code and
+similar clients reaches the archive as assistant `message` text: a line
+`tool: <Name>` (`extractConversationObjectText.ts`), alone or closing the prose
+that announced the call; the fixture's Claude Code conversation carries
+`Reading the deploy script.\ntool: Read`. Atrium matches that exact line to drop
+the call and the unmarked `role: "user"` results archived before the `tool` role
+existed. Rewording it silently readmits every archived result, so the test
+spells the literal out. A structured `kind: "tool-call"` event for these clients
+would replace it only together with an Atrium change.
+
 **Segment inventory**
 (`scribe segments-inventory --root <root> --state <state>`, JSON on stdout).
 Atrium reads `generationId` and `pendingDeliveries`: its index is stale when

@@ -147,3 +147,29 @@ void test('the committed post-erasure export names its generation and lineage', 
     false,
   )
 })
+
+void test('the committed export pins the tool-invocation line Atrium matches', async () => {
+  // Atrium drops an assistant line that reads exactly `tool: <Name>`, alone or
+  // closing the prose that announced the call, and with it the unmarked
+  // `role: "user"` tool results archived before the `tool` role existed. The
+  // literal is spelled out here, not imported, so that rewording the emitter
+  // fails this test instead of silently readmitting those archived results.
+  const committed = await fs.readFile(
+    join(ARCHIVE_CONTRACT_FIXTURE_ROOT, 'export.jsonl'),
+    'utf8',
+  )
+  const events = committed
+    .trimEnd()
+    .split('\n')
+    .slice(1)
+    .flatMap((line) => (JSON.parse(line) as ConversationRecord).events)
+  assert.equal(
+    events.some(
+      (event) =>
+        event.kind === 'message' &&
+        event.role === 'assistant' &&
+        event.text === 'Reading the deploy script.\ntool: Read',
+    ),
+    true,
+  )
+})
