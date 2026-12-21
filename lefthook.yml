@@ -14,7 +14,7 @@ pre-push:
   piped: true
   commands:
     1-secrets:
-      run: gitleaks detect --no-banner --redact
+      run: gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
     2-gate:
       # A push from a linked worktree hands GIT_DIR to the hook, and tests that
       # run git would then act on this repository.

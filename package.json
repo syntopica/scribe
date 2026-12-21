@@ -45,7 +45,8 @@
     "audit:check": "baseline-audit --level moderate",
     "secrets:check": "gitleaks git --no-banner --redact",
     "changes": "baseline-changes",
-    "check:ci": "pnpm changes && pnpm check && pnpm deps:graph && pnpm dupes && pnpm knip && pnpm type-coverage && pnpm audit:check"
+    "check:ci": "pnpm changes && pnpm check && pnpm deps:graph && pnpm dupes && pnpm knip && pnpm type-coverage && pnpm audit:check",
+    "ship": "pnpm dlx @syntopica/codeality ship"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
