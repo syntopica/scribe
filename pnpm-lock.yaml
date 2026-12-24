@@ -204,8 +204,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(prettier-plugin-css-order@2.2.0(prettier@3.10.2))(prettier-plugin-organize-imports@4.3.0(@typescript/typescript6@6.0.2)(prettier@3.10.2))(prettier@3.10.2)
       '@syntopica/quality-config':
-        specifier: ^0.17.0
-        version: 0.17.0(@commitlint/config-conventional@21.3.0)(@typescript/typescript6@6.0.2)(dependency-cruiser@18.9.1)(knip@6.56.0)(oxlint@1.98.0)
+        specifier: ^0.17.3
+        version: 0.17.3(@commitlint/config-conventional@21.3.0)(@typescript/typescript6@6.0.2)(dependency-cruiser@18.9.1)(knip@6.56.0)(oxlint@1.98.0)
       '@syntopica/tsconfig':
         specifier: ^0.3.2
         version: 0.3.2
@@ -1031,8 +1031,8 @@ packages:
       prettier-plugin-tailwindcss:
         optional: true
 
-  '@syntopica/quality-config@0.17.0':
-    resolution: {integrity: sha512-IhQlv2nSlqQ9GGd7mMPJ30c7iDoSLJf+QuI3ZtSolQKuhVQhHM7apygkFjcbKlY/Y1qsuMouA7zE88yLu7JgFw==}
+  '@syntopica/quality-config@0.17.3':
+    resolution: {integrity: sha512-v71qIJPtztoWBa9esCZfgACo/2vsAR2S1Z7xRld/oTB1xm3f55lwukzSk75lRXGH6e5dym3YDVUG5U+ASGgWrA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -3146,7 +3146,7 @@ snapshots:
       prettier-plugin-css-order: 2.2.0(prettier@3.10.2)
       prettier-plugin-organize-imports: 4.3.0(@typescript/typescript6@6.0.2)(prettier@3.10.2)
 
-  '@syntopica/quality-config@0.17.0(@commitlint/config-conventional@21.3.0)(@typescript/typescript6@6.0.2)(dependency-cruiser@18.9.1)(knip@6.56.0)(oxlint@1.98.0)':
+  '@syntopica/quality-config@0.17.3(@commitlint/config-conventional@21.3.0)(@typescript/typescript6@6.0.2)(dependency-cruiser@18.9.1)(knip@6.56.0)(oxlint@1.98.0)':
     dependencies:
       tinyglobby: 0.2.17
       typescript: '@typescript/typescript6@6.0.2'

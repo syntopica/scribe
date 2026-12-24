@@ -17,6 +17,5 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAgeExclude:
-  - '@syntopica/prettier-config@0.3.0 || 0.3.1'
-  - '@syntopica/tsconfig@0.3.2'
-  - 'eslint-plugin-code-policy'
+  - '@syntopica/*'
+  - eslint-plugin-code-policy
