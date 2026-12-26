@@ -64,5 +64,7 @@ export const REDACTION_STAYING_LINES: readonly string[] = [
   'DB_PASSWORD=$(op read op://Vault/Item/password)',
   'DB_PASSWORD=<your-password>',
   'curl -u : https://example.com',
+  'curl -u [REDACTED:token] https://example.com',
+  'curl -u [REDACTED:token]:[REDACTED:secret] https://example.com',
   'curl \\"https://example.com\\ndocker run -u www-data:www-data \\"image',
 ]

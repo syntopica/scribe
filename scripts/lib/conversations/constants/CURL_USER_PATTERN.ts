@@ -8,9 +8,9 @@ export const CURL_USER_PATTERN = new RegExp(
   [
     String.raw`(?<![\p{L}\p{N}_-])`,
     String.raw`(?:-[A-Za-tv-z]*[uU][ \t]*|--(?:proxy-)?user(?:[ \t]+|=))=?`,
-    // Not into a marker, whose colon would read as the one before a password.
-    String.raw`(?:(?<quote>\\*["'])(?:(?!\[REDACTED:)[^\r\n:"'\\]){0,256}`,
-    String.raw`|(?:(?!\[REDACTED:)[^\s:"'\\]){0,256})`,
+    // A marker counts whole: its own colon is not the one before the password.
+    String.raw`(?:(?<quote>\\*["'])(?:\[REDACTED:[^\]\n]{1,64}\]|(?!\[REDACTED:)[^\r\n:"'\\]){0,256}`,
+    String.raw`|(?:\[REDACTED:[^\]\n]{1,64}\]|(?!\[REDACTED:)[^\s:"'\\]){0,256})`,
     String.raw`(?<close>\\*["'])?:(?<own>\\*["'])?`,
   ].join(''),
   'gu',

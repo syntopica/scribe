@@ -10,6 +10,8 @@ release.
 - `curl -u` with an empty user name, a `curl` command with escaped quotes around
   a `;` or `|`, and unquoted upper-case password variables such as
   `DB_PASSWORD=84629175` are redacted.
+- The password of `curl -u` is redacted when the user was already replaced by a
+  marker.
 
 ## [0.1.0] - 2026-12-26
 
