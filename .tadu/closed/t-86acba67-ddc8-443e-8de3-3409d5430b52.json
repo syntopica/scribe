@@ -14,5 +14,7 @@
   ],
   "closed": "2026-11-17",
   "result": "2026-10-11 - The Mac mini's unredacted 2026-08-31 recovery snapshot",
-  "evidence": ["legacy item migrated to format 2 without a recorded evidence"]
+  "evidence": [
+    "legacy item migrated to format 2 without a recorded evidence"
+  ]
 }
