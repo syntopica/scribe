@@ -12,6 +12,10 @@ export const CONVERSATION_CAPTURE_VERSIONS = {
   normalizer: 2,
   // 2: the account home is redacted whatever root the capture was given, and
   // redaction is idempotent (2026-09-09).
+  // Not raised for the rules of 2026-12-26 (quoted and lowercase names, flags,
+  // `curl -u`, glued tokens): a full pass would store a second copy of every
+  // conversation they change beside the old one. New captures use them already;
+  // the archive rewrite starts a generation, which recaptures the rest.
   redactor: 2,
   // 2: a captured record names the host that read it, and a cache hit would
   // otherwise keep that host out of the archive forever (2026-09-09).

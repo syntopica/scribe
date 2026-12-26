@@ -11,7 +11,8 @@ export const redactKeyMaterialRuns = (input: string): RedactedText => {
   let redactions = 0
   const text = input.replaceAll(
     new RegExp(
-      `(?:\\\\+[rn]|[A-Za-z0-9+/=]){${String(KEY_MATERIAL_RUN_MIN_LENGTH)},}`,
+      // The rest goes in chunks: one step per character overflowed the stack.
+      `(?:\\\\+[rn]|[A-Za-z0-9+/=]){${String(KEY_MATERIAL_RUN_MIN_LENGTH)}}(?:\\\\+[rn]|[A-Za-z0-9+/=]+)*`,
       'gu',
     ),
     () => {

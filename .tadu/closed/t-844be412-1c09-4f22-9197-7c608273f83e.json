@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-844be412-1c09-4f22-9197-7c608273f83e",
   "title": "Cover quoted keys, lowercase names, bold labels and credential flags in the capture redaction",
-  "state": "pending",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "credential-safety"
   ],
   "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:orchestrator"
+  ],
   "notes": [
     "The capture filter (scripts/lib/conversations/redactAssignedSecrets.ts, redactSensitiveText.ts) misses the forms that atrium closed in its own copy: quoted JSON keys, lowercase, camelCase and hyphenated names ending in a credential word, plain and bold labels, quoted values with spaces or brackets, --token/--api-key/--password flags, curl -u user:password, Authorization: Basic, and tokens glued to an underscore.",
     "Check each pattern for quadratic cost on repeated input as well; atrium found several over 10 s at 200,000 characters.",
@@ -19,5 +23,10 @@
   ],
   "done_when": [
     "The invented cases of atrium's tests/test_redact_sensitive_text.py pass in scribe, and 200,000 characters of each awkward input take under a second."
+  ],
+  "closed": "2026-12-26",
+  "result": "Cover quoted keys, lowercase names, bold labels and credential flags in the capture redaction",
+  "evidence": [
+    "The invented cases of atrium's test_redact_sensitive_text.py pass in scribe (REDACTION_NAMED_SECRETS_TEST, REDACTION_TOKEN_EDGES_TEST). REDACTION_SPEED_TEST covers 80 awkward inputs; the slowest took 127 ms per 200,000 characters. pnpm run check: exit 0, 544 pass, 0 fail."
   ]
 }

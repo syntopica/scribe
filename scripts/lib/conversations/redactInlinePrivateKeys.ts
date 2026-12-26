@@ -4,6 +4,7 @@ import { PRIVATE_KEY_MARKER } from './constants/PRIVATE_KEY_MARKER'
 import { isPrivateKeyMaterial } from './isPrivateKeyMaterial'
 import { leadingKeyMaterialLength } from './leadingKeyMaterialLength'
 import { redactKeyMaterialRuns } from './redactKeyMaterialRuns'
+import { searchFrom } from './searchFrom'
 import type { RedactedText } from './types/RedactedText'
 
 /**
@@ -16,34 +17,34 @@ import type { RedactedText } from './types/RedactedText'
  * a lazy `BEGIN.*?END` took on 2026-11-06.
  */
 export const redactInlinePrivateKeys = (input: string): RedactedText => {
-  let text = input
+  const beginPattern = new RegExp(PRIVATE_KEY_BEGIN_PATTERN, 'gu')
+  const endPattern = new RegExp(PRIVATE_KEY_END_PATTERN, 'gu')
+  const pieces: string[] = []
   let redactions = 0
-  let from = 0
+  let done = 0
+  // Kept between markers: searching it again for each BEGIN was quadratic.
+  let end = searchFrom(endPattern, input, 0)
   for (;;) {
-    const begin = PRIVATE_KEY_BEGIN_PATTERN.exec(text.slice(from))
+    const begin = searchFrom(beginPattern, input, done)
     if (begin === null) break
-    const start = from + begin.index
-    const bodyStart = start + begin[0].length
-    const end = PRIVATE_KEY_END_PATTERN.exec(text.slice(bodyStart))
-    const between =
-      end === null ? '' : text.slice(bodyStart, bodyStart + end.index)
-    if (end !== null && isPrivateKeyMaterial(between)) {
-      text = `${text.slice(0, start)}${PRIVATE_KEY_MARKER}${text.slice(bodyStart + end.index + end[0].length)}`
+    const bodyStart = begin.index + begin[0].length
+    if (end !== null && end.index < bodyStart)
+      end = searchFrom(endPattern, input, bodyStart)
+    if (
+      end !== null &&
+      isPrivateKeyMaterial(input.slice(bodyStart, end.index))
+    ) {
+      pieces.push(input.slice(done, begin.index), PRIVATE_KEY_MARKER)
       redactions++
-      from = start + PRIVATE_KEY_MARKER.length
+      done = end.index + end[0].length
       continue
     }
-    const segment =
-      end === null
-        ? text.slice(
-            bodyStart,
-            bodyStart + leadingKeyMaterialLength(text.slice(bodyStart)),
-          )
-        : between
-    const runs = redactKeyMaterialRuns(segment)
-    text = `${text.slice(0, bodyStart)}${runs.text}${text.slice(bodyStart + segment.length)}`
+    const stop =
+      end?.index ?? bodyStart + leadingKeyMaterialLength(input.slice(bodyStart))
+    const runs = redactKeyMaterialRuns(input.slice(bodyStart, stop))
+    pieces.push(input.slice(done, bodyStart), runs.text)
     redactions += runs.redactions
-    from = bodyStart + runs.text.length
+    done = stop
   }
-  return { text, redactions }
+  return { text: pieces.join('') + input.slice(done), redactions }
 }

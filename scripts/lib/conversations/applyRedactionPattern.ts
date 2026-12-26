@@ -4,7 +4,11 @@ export const applyRedactionPattern = (
   input: string,
   pattern: RegExp,
   replacement: string,
-): RedactedText => ({
-  text: input.replace(pattern, replacement),
-  redactions: [...input.matchAll(pattern)].length,
-})
+): RedactedText => {
+  let redactions = 0
+  const text = input.replace(pattern, () => {
+    redactions++
+    return replacement
+  })
+  return { text, redactions }
+}

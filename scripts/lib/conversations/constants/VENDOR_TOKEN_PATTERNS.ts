@@ -1,3 +1,6 @@
+import { TOKEN_LEFT_EDGE } from './TOKEN_LEFT_EDGE'
+import { TOKEN_RIGHT_EDGE } from './TOKEN_RIGHT_EDGE'
+
 /**
  * Credential shapes a vendor stamps with a fixed prefix, taken from gitleaks'
  * rules (8.30.1), applied after the generic token patterns.
@@ -10,17 +13,50 @@
  */
 export const VENDOR_TOKEN_PATTERNS: readonly (readonly [RegExp, string])[] = [
   // a PEM block base64-encoded once more: "-----BEGIN" is "LS0tLS1CRUdJT"
-  [/\bLS0tLS1CRUdJT[A-Za-z0-9+/=]{40,}/gu, '[REDACTED:private-key]'],
+  [
+    new RegExp(
+      String.raw`L${TOKEN_LEFT_EDGE}S0tLS1CRUdJT[A-Za-z0-9+/=]{40,}`,
+      'gu',
+    ),
+    '[REDACTED:private-key]',
+  ],
   // stripe-access-token
-  [/\b(?:sk|rk)_(?:test|live|prod)_[A-Za-z0-9]{10,99}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`[sr]${TOKEN_LEFT_EDGE}k_(?:test|live|prod)_[A-Za-z0-9]{10,99}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // gcp-api-key
-  [/\bAIza[\w-]{35}(?![\w-])/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`A${TOKEN_LEFT_EDGE}Iza[A-Za-z0-9_-]{35}(?![A-Za-z0-9-])`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // sendgrid-api-token
-  [/\bSG\.[\w=.-]{66}/gu, '[REDACTED:token]'],
+  [
+    new RegExp(String.raw`S${TOKEN_LEFT_EDGE}G\.[A-Za-z0-9=_.-]{66}`, 'gu'),
+    '[REDACTED:token]',
+  ],
   // perplexity-api-key
-  [/\bpplx-[A-Za-z0-9]{48}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`p${TOKEN_LEFT_EDGE}plx-[A-Za-z0-9]{48}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // airtable-personnal-access-token
-  [/\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`p${TOKEN_LEFT_EDGE}at[A-Za-z0-9]{14}\.[a-f0-9]{64}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // age-secret-key
   [
     /AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}/gu,
@@ -28,31 +64,103 @@ export const VENDOR_TOKEN_PATTERNS: readonly (readonly [RegExp, string])[] = [
   ],
   // jwt (header and payload both start with base64 '{"')
   [
-    /\bey[A-Za-z0-9]{17,}\.ey[\w/\\-]{17,}\.[\w/\\-]{10,}={0,2}/gu,
+    new RegExp(
+      String.raw`e${TOKEN_LEFT_EDGE}y[A-Za-z0-9]{17,}\.ey[A-Za-z0-9/\\_-]{17,}\.[A-Za-z0-9/\\_-]{10,}={0,2}`,
+      'gu',
+    ),
     '[REDACTED:token]',
   ],
   // sourcegraph-access-token (prefixed form only)
-  [/\bsgp_(?:[a-fA-F0-9]{16}_|local_)?[a-fA-F0-9]{40}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`s${TOKEN_LEFT_EDGE}gp_(?:[a-fA-F0-9]{16}_|local_)?[a-fA-F0-9]{40}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // dropbox-short-lived-api-token
-  [/\bsl\.[\w=-]{135}/gu, '[REDACTED:token]'],
+  [
+    new RegExp(String.raw`s${TOKEN_LEFT_EDGE}l\.[A-Za-z0-9=_-]{135}`, 'gu'),
+    '[REDACTED:token]',
+  ],
   // github-fine-grained-pat
-  [/\bgithub_pat_\w{82}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`g${TOKEN_LEFT_EDGE}ithub_pat_\w{82}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // gitlab-pat
-  [/\bglpat-[\w-]{20}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`g${TOKEN_LEFT_EDGE}lpat-[\w-]{20}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // npm-access-token
-  [/\bnpm_[A-Za-z0-9]{36}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`n${TOKEN_LEFT_EDGE}pm_[A-Za-z0-9]{36}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // huggingface-access-token
-  [/\bhf_[A-Za-z]{34}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`h${TOKEN_LEFT_EDGE}f_[A-Za-z]{34}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // digitalocean-pat / -access-token / -refresh-token
-  [/\bdo[opr]_v1_[a-f0-9]{64}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`d${TOKEN_LEFT_EDGE}o[opr]_v1_[a-f0-9]{64}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // shopify-access-token and siblings
-  [/\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`s${TOKEN_LEFT_EDGE}hp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // linear-api-key
-  [/\blin_api_[A-Za-z0-9]{40}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`l${TOKEN_LEFT_EDGE}in_api_[A-Za-z0-9]{40}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // pypi-upload-token
-  [/\bpypi-AgEIcHlwaS5vcmc[\w-]{50,}/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`p${TOKEN_LEFT_EDGE}ypi-AgEIcHlwaS5vcmc[\w-]{50,}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // postman-api-token
-  [/\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`P${TOKEN_LEFT_EDGE}MAK-[a-f0-9]{24}-[a-f0-9]{34}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
   // telegram-bot-api-token
-  [/\b\d{5,16}:AA[\w-]{33}\b/gu, '[REDACTED:token]'],
+  [
+    new RegExp(
+      String.raw`[0-9]${TOKEN_LEFT_EDGE}[0-9]{4,15}:AA[A-Za-z0-9_-]{33}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
 ]

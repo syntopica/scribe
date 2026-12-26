@@ -14,7 +14,8 @@
   "created_by": "agent:claude",
   "notes": [
     "2026-12-26: each capture of a session that is still growing stores one more full copy of it. Fragments take 40 GB against 18 GB reduced; the largest set is 24 copies and 2.1 GB, and the capture spends 1 to 2 minutes of CPU reducing it again on each refresh. ca600c3 stopped that from exhausting memory, but the cost still grows with each copy.",
-    "Options: compact superseded copies when a session stops changing (removes canonical data, so it needs parity and recovery evidence), store only the new events of an append-only source (a format change), or capture a busy session less often (no format change, staler memory)."
+    "Options: compact superseded copies when a session stops changing (removes canonical data, so it needs parity and recovery evidence), store only the new events of an append-only source (a format change), or capture a busy session less often (no format change, staler memory).",
+    "2026-12-26, later: with many sessions open the store grew 0.3 to 0.86 GB per hourly refresh and reached 56 GB, with 125 GB free on the disk that holds it. At that rate the disk fills in about one to two weeks."
   ],
   "done_when": [
     "The owner chooses an option, and the follow-up task states the format and recovery consequences."

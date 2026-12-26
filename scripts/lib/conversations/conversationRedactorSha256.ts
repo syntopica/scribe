@@ -1,24 +1,58 @@
 import { addKnownSecretValues } from './addKnownSecretValues'
 import { applyRedactionPattern } from './applyRedactionPattern'
+import { applyRedactionRules } from './applyRedactionRules'
 import { ASSIGNED_SECRET_KEYS } from './constants/ASSIGNED_SECRET_KEYS'
+import { ASSIGNED_SECRET_PATTERNS } from './constants/ASSIGNED_SECRET_PATTERNS'
+import { ASSIGNED_VALUE_REST_PATTERN } from './constants/ASSIGNED_VALUE_REST_PATTERN'
+import { ATRIUM_KEY_MIN_LENGTH } from './constants/ATRIUM_KEY_MIN_LENGTH'
+import { ATRIUM_KEY_PATTERN } from './constants/ATRIUM_KEY_PATTERN'
+import { AUTHORIZATION_WORD_SOURCE } from './constants/AUTHORIZATION_WORD_SOURCE'
+import { BASIC_AUTHORIZATION_PATTERN } from './constants/BASIC_AUTHORIZATION_PATTERN'
+import { CREDENTIAL_FLAG_PATTERN } from './constants/CREDENTIAL_FLAG_PATTERN'
 import { CREDENTIAL_LABEL_MAX_WORDS } from './constants/CREDENTIAL_LABEL_MAX_WORDS'
 import { CREDENTIAL_LABEL_PREFIXES } from './constants/CREDENTIAL_LABEL_PREFIXES'
 import { CREDENTIAL_LABEL_SUFFIXES } from './constants/CREDENTIAL_LABEL_SUFFIXES'
+import { CREDENTIAL_WORD_PATTERN } from './constants/CREDENTIAL_WORD_PATTERN'
+import { CURL_COMMAND_PATTERN } from './constants/CURL_COMMAND_PATTERN'
+import { CURL_PASSWORD_PATTERN } from './constants/CURL_PASSWORD_PATTERN'
+import { CURL_USER_PATTERN } from './constants/CURL_USER_PATTERN'
 import { ENVIRONMENT_ASSIGNMENT_PATTERN } from './constants/ENVIRONMENT_ASSIGNMENT_PATTERN'
 import { ESCAPED_PRIVATE_KEY_PATTERN } from './constants/ESCAPED_PRIVATE_KEY_PATTERN'
+import { GENERIC_TOKEN_PATTERNS } from './constants/GENERIC_TOKEN_PATTERNS'
 import { INLINE_SECRET_PATTERN } from './constants/INLINE_SECRET_PATTERN'
+import { JOINED_NAME_MAX_LENGTH } from './constants/JOINED_NAME_MAX_LENGTH'
+import { JOINED_NAME_PATTERN } from './constants/JOINED_NAME_PATTERN'
+import { JUDGED_VALUE_MAX_LENGTH } from './constants/JUDGED_VALUE_MAX_LENGTH'
 import { KEY_MATERIAL_RUN_MIN_LENGTH } from './constants/KEY_MATERIAL_RUN_MIN_LENGTH'
 import { KNOWN_SECRET_MIN_LENGTH } from './constants/KNOWN_SECRET_MIN_LENGTH'
+import { LITERAL_ESCAPE_MARK } from './constants/LITERAL_ESCAPE_MARK'
+import { LITERAL_ESCAPE_PATTERN } from './constants/LITERAL_ESCAPE_PATTERN'
+import { NAMED_ASSIGNMENT_PATTERN } from './constants/NAMED_ASSIGNMENT_PATTERN'
+import { NAMED_VALUE_PATTERN } from './constants/NAMED_VALUE_PATTERN'
 import { NON_SECRET_VARIABLE_WORDS } from './constants/NON_SECRET_VARIABLE_WORDS'
 import { PEM_BODY_PREFIX_MAX_LENGTH } from './constants/PEM_BODY_PREFIX_MAX_LENGTH'
 import { PRIVATE_KEY_BEGIN_PATTERN } from './constants/PRIVATE_KEY_BEGIN_PATTERN'
 import { PRIVATE_KEY_END_PATTERN } from './constants/PRIVATE_KEY_END_PATTERN'
 import { PRIVATE_KEY_MARKER } from './constants/PRIVATE_KEY_MARKER'
 import { PUBLIC_KEY_QUALIFIERS } from './constants/PUBLIC_KEY_QUALIFIERS'
+import { QUOTE_TOKEN_PATTERN } from './constants/QUOTE_TOKEN_PATTERN'
+import { QUOTED_REFERENCE_PATTERN } from './constants/QUOTED_REFERENCE_PATTERN'
+import { REDACTION_PASS_LIMIT } from './constants/REDACTION_PASS_LIMIT'
+import { REFERENCE_VALUE_PATTERN } from './constants/REFERENCE_VALUE_PATTERN'
 import { SECRET_VARIABLE_WORD_PATTERN } from './constants/SECRET_VARIABLE_WORD_PATTERN'
+import { SPANISH_CREDENTIAL_NOUN_PATTERN } from './constants/SPANISH_CREDENTIAL_NOUN_PATTERN'
 import { SPANISH_TOKEN_LINKS } from './constants/SPANISH_TOKEN_LINKS'
+import { TOKEN_LEFT_EDGE } from './constants/TOKEN_LEFT_EDGE'
+import { TOKEN_RIGHT_EDGE } from './constants/TOKEN_RIGHT_EDGE'
+import { UNQUOTED_VALUE_CHARACTER } from './constants/UNQUOTED_VALUE_CHARACTER'
+import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
+import { VALUE_JOINER_PATTERN } from './constants/VALUE_JOINER_PATTERN'
+import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { VENDOR_TOKEN_PATTERNS } from './constants/VENDOR_TOKEN_PATTERNS'
+import { countBelow } from './countBelow'
+import { countOccurrences } from './countOccurrences'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
+import { credentialFlagValueEnd } from './credentialFlagValueEnd'
 import { hashText } from './hashText'
 import { hasTokenShape } from './hasTokenShape'
 import { holdsEscapedPrivateKey } from './holdsEscapedPrivateKey'
@@ -27,37 +61,68 @@ import { isBase64Character } from './isBase64Character'
 import { isBoundedOccurrence } from './isBoundedOccurrence'
 import { isCodeExpressionValue } from './isCodeExpressionValue'
 import { isCodeReferenceValue } from './isCodeReferenceValue'
+import { isCredentialValue } from './isCredentialValue'
 import { isFilePathValue } from './isFilePathValue'
 import { isInlineSecretLabel } from './isInlineSecretLabel'
 import { isKnownSecretCandidate } from './isKnownSecretCandidate'
+import { isNamedSecretLabel } from './isNamedSecretLabel'
+import { isNamedValueSecret } from './isNamedValueSecret'
 import { isNonSecretValue } from './isNonSecretValue'
+import { isPasswordLabel } from './isPasswordLabel'
 import { isPemBodyLine } from './isPemBodyLine'
 import { isPemHeaderLine } from './isPemHeaderLine'
 import { isPrivateKeyMarkerLine } from './isPrivateKeyMarkerLine'
 import { isPrivateKeyMarkerText } from './isPrivateKeyMarkerText'
 import { isPrivateKeyMaterial } from './isPrivateKeyMaterial'
+import { isReferenceValueAt } from './isReferenceValueAt'
 import { isSchemeRelativeUrl } from './isSchemeRelativeUrl'
 import { isSecretTableLabel } from './isSecretTableLabel'
 import { isSecretVariableName } from './isSecretVariableName'
 import { isTaxReferenceLabel } from './isTaxReferenceLabel'
 import { isTaxReferenceValue } from './isTaxReferenceValue'
+import { isUpperCaseText } from './isUpperCaseText'
 import { isVariableNameValue } from './isVariableNameValue'
 import { leadingKeyMaterialLength } from './leadingKeyMaterialLength'
 import { listConversationSecretTokens } from './listConversationSecretTokens'
 import { listRecordRedactedSpans } from './listRecordRedactedSpans'
 import { listRedactedSpans } from './listRedactedSpans'
+import { listValueReadings } from './listValueReadings'
 import { looksLikePemBodyLine } from './looksLikePemBodyLine'
+import { matchEndAt } from './matchEndAt'
+import { namedSecretEnd } from './namedSecretEnd'
+import { openingQuote } from './openingQuote'
 import { opensPrivateKeyBlock } from './opensPrivateKeyBlock'
+import { quotedValueEnd } from './quotedValueEnd'
+import { quotePositions } from './quotePositions'
 import { redactAssignedSecrets } from './redactAssignedSecrets'
+import { redactAtriumKeys } from './redactAtriumKeys'
+import { redactBasicAuthorization } from './redactBasicAuthorization'
 import { redactConversationRecord } from './redactConversationRecord'
 import { redactConversationText } from './redactConversationText'
+import { redactCredentialFlags } from './redactCredentialFlags'
+import { redactCurlCommandPasswords } from './redactCurlCommandPasswords'
+import { redactCurlUserPasswords } from './redactCurlUserPasswords'
+import { redactedValueEnd } from './redactedValueEnd'
 import { redactEnvironmentSecretAssignments } from './redactEnvironmentSecretAssignments'
 import { redactEscapedPrivateKeyLine } from './redactEscapedPrivateKeyLine'
 import { redactInlinePrivateKeys } from './redactInlinePrivateKeys'
 import { redactKeyMaterialRuns } from './redactKeyMaterialRuns'
 import { redactLabelledInlineSecrets } from './redactLabelledInlineSecrets'
+import { redactMatchedValues } from './redactMatchedValues'
+import { redactNamedSecrets } from './redactNamedSecrets'
+import { redactNamedSecretsInLine } from './redactNamedSecretsInLine'
 import { redactPrivateKeyBlocks } from './redactPrivateKeyBlocks'
 import { redactSensitiveText } from './redactSensitiveText'
+import { redactSensitiveTextOnce } from './redactSensitiveTextOnce'
+import { searchFrom } from './searchFrom'
+import { spanishLabelStart } from './spanishLabelStart'
+import { splitNameWords } from './splitNameWords'
+import { textBefore } from './textBefore'
+import { trimTrailing } from './trimTrailing'
+import { unenclosedValueEnd } from './unenclosedValueEnd'
+import { unquotedRedactedValueEnd } from './unquotedRedactedValueEnd'
+import { unswallowedValueEnd } from './unswallowedValueEnd'
+import { valueBeforeOuterBracket } from './valueBeforeOuterBracket'
 
 /**
  * A fingerprint of the redactor a redaction plan is applied with.
@@ -130,6 +195,73 @@ export const conversationRedactorSha256 = () =>
       CREDENTIAL_LABEL_MAX_WORDS,
       PUBLIC_KEY_QUALIFIERS,
       SPANISH_TOKEN_LINKS,
+      applyRedactionRules,
+      JSON.stringify(
+        ASSIGNED_SECRET_PATTERNS.map(({ pattern }) => String(pattern)),
+      ),
+      ASSIGNED_VALUE_REST_PATTERN,
+      ATRIUM_KEY_MIN_LENGTH,
+      ATRIUM_KEY_PATTERN,
+      AUTHORIZATION_WORD_SOURCE,
+      BASIC_AUTHORIZATION_PATTERN,
+      CREDENTIAL_FLAG_PATTERN,
+      CREDENTIAL_WORD_PATTERN,
+      CURL_COMMAND_PATTERN,
+      CURL_PASSWORD_PATTERN,
+      CURL_USER_PATTERN,
+      GENERIC_TOKEN_PATTERNS,
+      JOINED_NAME_MAX_LENGTH,
+      JOINED_NAME_PATTERN,
+      JUDGED_VALUE_MAX_LENGTH,
+      LITERAL_ESCAPE_MARK,
+      LITERAL_ESCAPE_PATTERN,
+      NAMED_ASSIGNMENT_PATTERN,
+      NAMED_VALUE_PATTERN,
+      QUOTED_REFERENCE_PATTERN,
+      QUOTE_TOKEN_PATTERN,
+      REFERENCE_VALUE_PATTERN,
+      SPANISH_CREDENTIAL_NOUN_PATTERN,
+      TOKEN_LEFT_EDGE,
+      TOKEN_RIGHT_EDGE,
+      UNQUOTED_VALUE_CHARACTER,
+      UNQUOTED_VALUE_PATTERN,
+      VALUE_LINE_END_PATTERN,
+      countBelow,
+      countOccurrences,
+      credentialFlagValueEnd,
+      isCredentialValue,
+      isNamedSecretLabel,
+      isNamedValueSecret,
+      isPasswordLabel,
+      isReferenceValueAt,
+      isUpperCaseText,
+      listValueReadings,
+      matchEndAt,
+      namedSecretEnd,
+      openingQuote,
+      quotePositions,
+      quotedValueEnd,
+      redactAtriumKeys,
+      redactBasicAuthorization,
+      redactCredentialFlags,
+      redactCurlCommandPasswords,
+      redactCurlUserPasswords,
+      redactMatchedValues,
+      redactNamedSecrets,
+      redactNamedSecretsInLine,
+      redactedValueEnd,
+      redactSensitiveTextOnce,
+      REDACTION_PASS_LIMIT,
+      searchFrom,
+      spanishLabelStart,
+      splitNameWords,
+      textBefore,
+      VALUE_JOINER_PATTERN,
+      trimTrailing,
+      unenclosedValueEnd,
+      unquotedRedactedValueEnd,
+      unswallowedValueEnd,
+      valueBeforeOuterBracket,
     ]
       .map((redactor) => String(redactor))
       .join('\0'),

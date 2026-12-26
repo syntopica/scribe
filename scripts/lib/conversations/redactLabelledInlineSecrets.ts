@@ -3,7 +3,9 @@ import { hasTokenShape } from './hasTokenShape'
 import { isFilePathValue } from './isFilePathValue'
 import { isInlineSecretLabel } from './isInlineSecretLabel'
 import { isNonSecretValue } from './isNonSecretValue'
+import { isPasswordLabel } from './isPasswordLabel'
 import { isSchemeRelativeUrl } from './isSchemeRelativeUrl'
+import { redactMatchedValues } from './redactMatchedValues'
 import type { RedactedText } from './types/RedactedText'
 
 /**
@@ -15,28 +17,22 @@ import type { RedactedText } from './types/RedactedText'
  * value without both letters and digits is prose, not a token, and stays, and
  * so does a file path or the rest of a URL.
  */
-export const redactLabelledInlineSecrets = (input: string): RedactedText => {
-  let redactions = 0
-  const text = input.replace(
-    INLINE_SECRET_PATTERN,
-    (whole, rawLabel: string, quote: string, value: string) => {
-      const label =
-        rawLabel
-          .split(/[|*•;,/]| - /u)
-          .at(-1)
-          ?.trim() ?? ''
-      if (
-        !hasTokenShape(value) ||
-        isFilePathValue(value) ||
-        isSchemeRelativeUrl(value) ||
-        isNonSecretValue(value) ||
-        !isInlineSecretLabel(label)
-      )
-        return whole
-      redactions++
-      // The match ends with the value and its closing quote.
-      return `${whole.slice(0, whole.length - value.length - quote.length)}[REDACTED:secret]${quote}`
-    },
-  )
-  return { text, redactions }
-}
+export const redactLabelledInlineSecrets = (input: string): RedactedText =>
+  redactMatchedValues(input, INLINE_SECRET_PATTERN, (match, valueStart) => {
+    const { label: rawLabel = '', quote = '', value = '' } = match.groups ?? {}
+    const label =
+      rawLabel
+        .split(/[|*•;,/]| - /u)
+        .at(-1)
+        ?.trim() ?? ''
+    const isSecret =
+      hasTokenShape(value) &&
+      !isSchemeRelativeUrl(value) &&
+      !isFilePathValue(value) &&
+      isInlineSecretLabel(label) &&
+      !isNonSecretValue(value, {
+        quoted: quote !== '',
+        password: isPasswordLabel(label),
+      })
+    return isSecret ? valueStart : undefined
+  })

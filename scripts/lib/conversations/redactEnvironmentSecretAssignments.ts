@@ -1,7 +1,11 @@
 import { ENVIRONMENT_ASSIGNMENT_PATTERN } from './constants/ENVIRONMENT_ASSIGNMENT_PATTERN'
+import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
 import { hasTokenShape } from './hasTokenShape'
 import { isNonSecretValue } from './isNonSecretValue'
+import { isPasswordLabel } from './isPasswordLabel'
 import { isSecretVariableName } from './isSecretVariableName'
+import { listValueReadings } from './listValueReadings'
+import { redactMatchedValues } from './redactMatchedValues'
 import type { RedactedText } from './types/RedactedText'
 
 /**
@@ -12,22 +16,23 @@ import type { RedactedText } from './types/RedactedText'
  */
 export const redactEnvironmentSecretAssignments = (
   input: string,
-): RedactedText => {
-  let redactions = 0
-  const text = input.replace(
+): RedactedText =>
+  redactMatchedValues(
+    input,
     ENVIRONMENT_ASSIGNMENT_PATTERN,
-    (whole, name: string, quote: string, value: string) => {
-      if (
-        !isSecretVariableName(name) ||
-        !hasTokenShape(value) ||
-        value.includes('://') ||
-        isNonSecretValue(value)
-      )
-        return whole
-      redactions++
-      // The match ends with the value.
-      return `${whole.slice(0, whole.length - value.length)}[REDACTED:secret]`
+    (match, valueStart) => {
+      const { name = '', quote = '', value = '' } = match.groups ?? {}
+      const context = { quoted: quote !== '', password: isPasswordLabel(name) }
+      const isSecret =
+        isSecretVariableName(name) &&
+        listValueReadings(value).some(
+          (reading) =>
+            reading.length >= 8 &&
+            hasTokenShape(reading) &&
+            !reading.includes('://') &&
+            !isNonSecretValue(reading, context),
+        )
+      return isSecret ? valueStart : undefined
     },
+    UNQUOTED_VALUE_PATTERN,
   )
-  return { text, redactions }
-}

@@ -11,5 +11,8 @@ description = "Deliberately fake credential literals in the redaction tests"
 paths = [
   '''scripts/lib/conversations/CONVERSATION_ARCHIVE_REDACTION_TEST\.ts''',
   '''scripts/lib/conversations/fixtures/REDACTION_FIXTURE_SECRET\.ts''',
+  '''scripts/lib/conversations/fixtures/REDACTION_NAMED_VALUE_CASES\.ts''',
+  '''scripts/lib/conversations/fixtures/REDACTION_STAYING_LINES\.ts''',
+  '''scripts/lib/conversations/fixtures/REDACTION_WHOLE_VALUE_CASES\.ts''',
   '''scripts/lib/conversations/opensPrivateKeyBlock\.ts''',
 ]

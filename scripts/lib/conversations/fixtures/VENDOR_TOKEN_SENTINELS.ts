@@ -21,4 +21,25 @@ export const VENDOR_TOKEN_SENTINELS: Record<string, string> = {
   npm: 'np' + 'm_' + A.slice(0, 36),
   digitalocean: 'do' + 'p_v1_' + '0123456789abcdef'.repeat(4),
   'base64-pem': 'LS0tLS1' + 'CRUdJT' + A.slice(0, 60),
+  bearer: 'Bear' + 'er ' + A.slice(0, 24),
+  'aws-access-key': 'AK' + 'IA' + 'ABCDEFGHIJKLMNOP',
+  'github-classic': 'gh' + 'p_' + A.slice(0, 36),
+  openai: 's' + 'k-' + A.slice(0, 32),
+  slack: 'xo' + 'xb-' + A.slice(0, 24),
+  'url-credentials': 'https:' + '//user:' + A.slice(0, 12) + '@db',
+  sourcegraph: 'sg' + 'p_' + '0123456789abcdef'.repeat(3).slice(0, 40),
+  dropbox: 'sl' + '.' + A.repeat(2).slice(0, 135),
+  huggingface: 'h' + 'f_' + 'abcdefgh'.repeat(5).slice(0, 34),
+  shopify: 'shp' + 'at_' + '0123456789abcdef'.repeat(2),
+  linear: 'lin' + '_api_' + A.slice(0, 40),
+  pypi: 'pypi-' + 'AgEIcHlwaS5vcmc' + A.slice(0, 60),
+  postman:
+    'PMAK' +
+    '-' +
+    '0123456789abcdef'.repeat(2).slice(0, 24) +
+    '-' +
+    '0123456789abcdef'.repeat(3).slice(0, 34),
+  telegram: '12345678' + ':AA' + A.slice(0, 33),
+  atrium: 'atrium' + '_' + 'aB3_-'.repeat(8) + 'xYz',
+  'atrium-capitals': 'atrium' + '_' + 'A'.repeat(43),
 }
