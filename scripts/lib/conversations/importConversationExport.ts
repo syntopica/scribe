@@ -29,6 +29,9 @@ export const importConversationExport = async (options: {
   const directory = await mkdtemp(join(tmpdir(), IMPORT_DIRECTORY_PREFIX))
   await writeImportOwnerMarker(directory)
   const store = new ConversationCaptureStore(join(directory, 'capture.sqlite'))
+  // What either side had to leave out is still missing from the merge. Written
+  // back as complete, the archive would let a reader delete those conversations.
+  const skipped = new Set<string>()
   try {
     // Captured before the merge and verified after it. An import reads the
     // archive, merges for as long as that takes, then writes the result back;
@@ -49,6 +52,7 @@ export const importConversationExport = async (options: {
           errors: existing.errors.map((error) => `existing archive: ${error}`),
         }
       }
+      for (const entry of existing.manifest?.skipped ?? []) skipped.add(entry)
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
@@ -71,6 +75,7 @@ export const importConversationExport = async (options: {
         errors: incoming.errors,
       }
     }
+    for (const entry of incoming.manifest?.skipped ?? []) skipped.add(entry)
 
     let backup: string | undefined
     let prunedBackups: string[] = []
@@ -95,7 +100,7 @@ export const importConversationExport = async (options: {
             store,
             options.archive,
             options.now,
-            [],
+            [...skipped],
             // Writing the replacement takes as long as the merge did, so the
             // check above has aged by a whole publication before the rename.
             // Take it again against the archive as it is now.

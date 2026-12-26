@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-c7c633e2-1071-445c-a7c5-31bccd8a3ac2",
+  "title": "Stop storing a full copy of a growing conversation on every capture",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "decision",
+  "labels": [
+    "storage"
+  ],
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-26: each capture of a session that is still growing stores one more full copy of it. Fragments take 40 GB against 18 GB reduced; the largest set is 24 copies and 2.1 GB, and the capture spends 1 to 2 minutes of CPU reducing it again on each refresh. ca600c3 stopped that from exhausting memory, but the cost still grows with each copy.",
+    "Options: compact superseded copies when a session stops changing (removes canonical data, so it needs parity and recovery evidence), store only the new events of an append-only source (a format change), or capture a busy session less often (no format change, staler memory)."
+  ],
+  "done_when": [
+    "The owner chooses an option, and the follow-up task states the format and recovery consequences."
+  ]
+}
