@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-32922a67-ea3a-4ab4-872a-2d6d35421329",
+  "title": "Keep file paths out of the known secrets before the archive rewrite",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "2026-12-26: a path after a password word, such as password: ~/certs/server1.pem, is hidden beside its label, and isKnownSecretCandidate accepts it, so a rewrite would hide that path in every conversation. isFilePathValue misses it: it wants three non-empty segments."
+  ],
+  "done_when": [
+    "A path that opens with /, ~/, ./ or ../ and ends in a file extension is not a known secret, and a token with slashes still is."
+  ]
+}

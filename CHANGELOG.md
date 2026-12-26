@@ -5,6 +5,12 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- `curl -u` with an empty user name, a `curl` command with escaped quotes around
+  a `;` or `|`, and unquoted upper-case password variables such as
+  `DB_PASSWORD=84629175` are redacted.
+
 ## [0.1.0] - 2026-12-26
 
 First tagged release. Scribe was split out of `syntopica/agents` and captures

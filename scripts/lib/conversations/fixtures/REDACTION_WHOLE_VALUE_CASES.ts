@@ -32,4 +32,10 @@ export const REDACTION_WHOLE_VALUE_CASES: readonly (readonly [
   ['api_key: "/{v}/ab12cd34"', ['/{v}/ab12cd34']],
   ['api_key: "~/{v}"', ['~/{v}']],
   ['secret_key: "Zq7/mK9p/L2xw.pem9"', ['Zq7/mK9p/L2xw.pem9']],
+  ['curl -u \\"user:ab;{v}\\" x', ['{v}']],
+  ['curl -u \\"user:ab|{v}\\" x', ['{v}']],
+  ['DB_PASSWORD=!!@@##%%', ['!!@@']],
+  ['DB_PASSWORD=84629175', ['84629175']],
+  ['DB_PASSWORD=/{v}', ['{v}']],
+  ['DB_PASSWORD=~{v}', ['{v}']],
 ]

@@ -35,4 +35,10 @@ export const REDACTION_NAMED_VALUE_CASES: readonly (readonly [
   ['tool --db-password={v}', '--db-password'],
   ["tool --client-secret '{v}'", '--client-secret'],
   ['tool --apiKey "{v}"', '--apiKey'],
+  ['curl -u :{v} https://example.com', '-u :'],
+  ['curl -u ":{v}" https://example.com', '-u ":'],
+  ['curl --user :{v}', '--user :'],
+  ['curl -H \\"Accept: a; q=1\\" -u user:{v} https://example.com', 'user:'],
+  ['curl -d \\"a|b\\" -u user:{v}', 'user:'],
+  ['curl -d "{\\"a\\": \\"b;c\\"}" -u user:{v}', 'user:'],
 ]

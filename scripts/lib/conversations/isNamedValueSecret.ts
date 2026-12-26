@@ -11,9 +11,9 @@ import type { NamedValue } from './types/NamedValue'
 /**
  * Whether the value after a credential name is a credential this rule hides.
  *
- * An upper-case `NAME=value` is the environment rule's, unless that rule leaves
- * it: a quoted value that holds spaces, opens like a path or an expansion or
- * follows a password word, or one that a bracket around it closes.
+ * An upper-case `NAME=value` is the environment rule's, unless that rule may
+ * leave it: any value after a password word, a quoted value that holds spaces or
+ * opens like a path or an expansion, or one that a bracket around it closes.
  */
 export const isNamedValueSecret = (
   line: string,
@@ -23,8 +23,8 @@ export const isNamedValueSecret = (
   if (!quoted && redactAtriumKeys(value).redactions > 0) return false
   const password = isPasswordLabel(label)
   const isLeftByEnvironmentRule =
-    (quoted &&
-      (password || value.includes(' ') || /^[$/~.<{(]/u.test(value))) ||
+    password ||
+    (quoted && (value.includes(' ') || /^[$/~.<{(]/u.test(value))) ||
     /^[)\]]/u.test(line.charAt(end))
   if (separator === '=' && isUpperCaseText(label) && !isLeftByEnvironmentRule)
     return false

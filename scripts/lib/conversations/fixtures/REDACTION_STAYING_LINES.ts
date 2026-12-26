@@ -60,4 +60,9 @@ export const REDACTION_STAYING_LINES: readonly string[] = [
   'API_KEY="[HOME]/.ssh/id_ed25519"',
   'API_KEY="~/certs/live/server1.pem"',
   'API_KEY="/etc/ssl/private/server1.pem"',
+  'DB_PASSWORD=$DB_PASS',
+  'DB_PASSWORD=$(op read op://Vault/Item/password)',
+  'DB_PASSWORD=<your-password>',
+  'curl -u : https://example.com',
+  'curl \\"https://example.com\\ndocker run -u www-data:www-data \\"image',
 ]

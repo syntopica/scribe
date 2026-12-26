@@ -80,4 +80,8 @@ export const REDACTION_AWKWARD_UNITS: readonly string[] = [
   'Contraseña token de ',
   'Authorization: Basic a/',
   '/authorization:',
+  'curl \\"a',
+  'curl \\"a\\\\"',
+  'curl "\\"',
+  'curl -u :',
 ]
