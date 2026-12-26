@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-b708700e-a90e-4730-b738-f42716f1de14",
+  "title": "Capture Codex rollouts that Codex compressed to .jsonl.zst before the first capture",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "2026-12-26: Codex compresses older rollouts to .jsonl.zst. The capture reads only .jsonl, so a rollout compressed before its first capture never reaches the archive. On one Mac 72 of about 39,100 compressed rollouts have no conversation in the archive; the rest were captured before compression."
+  ],
+  "done_when": [
+    "A .jsonl.zst rollout with no archived conversation is captured, and one already archived is not captured twice."
+  ]
+}
