@@ -1,0 +1,58 @@
+# Changelog
+
+Notable changes to scribe. Versions follow semantic versioning; one tag per
+release.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-26
+
+First tagged release. Scribe was split out of `syntopica/agents` and captures
+agent conversations into a redacted, segmented archive.
+
+### Added
+
+- Versioned contract fixture that pins the archive wire format, and the Atrium
+  contract for erasure plans, inventory and pending slices.
+- Segment erasure: `scribe erase plan|apply|verify|activate`, replacement of
+  redacted fragments, and purge of a generation nothing selects.
+- `segments-receive` and `segments-seed-generation`, and exports stamped with
+  their generation and lineage.
+- `recovery-drill` for a disposable copy of the archive.
+- A freeze sentinel that stops every write during a migration.
+- `--redact` to run the redactor again over a v1 archive, including bare copies
+  of removed values.
+- Optional backup directory for `conversations:import`.
+- Redaction of quoted and lowercase field names, bold labels, credential flags,
+  `curl -u` and vendor tokens glued to other text.
+
+### Changed
+
+- Materialized records and pending deliveries are written in bounded
+  transactions, and the state's integrity is checked daily instead of on every
+  open.
+- Erase plan and verify stream segment entries instead of reading whole
+  segments, and find removed values in one pass per text.
+- LF lines are read in linear time.
+- New captures archive Claude Code tool output as role `tool` and harness-only
+  text as role `system`.
+
+### Fixed
+
+- Private keys: escaped, truncated, encrypted and inline PEM blocks lose their
+  body without taking the text around them.
+- Passwords in URLs of any scheme are redacted; references, descriptions, file
+  paths and public keys are not.
+- Events keep their source order when timestamps are equal or run backwards.
+- A growing conversation is reduced without holding every copy in memory, and
+  segments are bounded by bytes as well as fragments.
+- The capture cache survives a reboot that renumbers the volume.
+- Imports report what an export left out, read records larger than the per-file
+  bound, and sweep abandoned temporary directories.
+- The archive backup is cloned on APFS and refuses an existing target.
+
+### Known limits
+
+- Credentials inside Markdown tables are not redacted yet.
+- The new redaction rules apply to new captures. Conversations archived earlier
+  keep their text until the archive is rewritten.
