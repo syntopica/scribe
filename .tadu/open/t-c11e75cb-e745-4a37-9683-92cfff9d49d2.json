@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-c11e75cb-e745-4a37-9683-92cfff9d49d2",
+  "title": "scribe capture runs out of memory and stops the hourly Atrium refresh",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "On 2026-12-26 three refreshes in a row (13:35, 13:38 and 13:42) failed in the capture stage with 'Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory' at about 4.1 GB, after 1m50s to 2m40s. The refresh that started at 13:22 passed.",
+    "Possible cause, not proven: two session files that were still growing at 13:55 measured 438 MB and 318 MB. The refresh sets no heap limit of its own.",
+    "Smallest next step: run capture on a copy with --heapsnapshot-near-heap-limit or the RSS sampler, one source at a time, and find what is held whole in memory."
+  ],
+  "done_when": [
+    "Capture of a synthetic 500 MB session file finishes with the default heap, with a regression test, and one hourly refresh passes."
+  ]
+}
