@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c11e75cb-e745-4a37-9683-92cfff9d49d2",
   "title": "scribe capture runs out of memory and stops the hourly Atrium refresh",
-  "state": "pending",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "high",
@@ -16,5 +16,10 @@
   ],
   "done_when": [
     "Capture of a synthetic conversation with 30 stored copies of 80 MB finishes with the default heap and gives the same bytes as today, with a regression test, and one hourly refresh passes."
+  ],
+  "closed": "2026-12-26",
+  "result": "scribe capture runs out of memory and stops the hourly Atrium refresh",
+  "evidence": [
+    "Fixed in ca600c3. Synthetic state of 30 copies (2,446 MB of JSON, 30 conflicting events), default heap of 4,396 MB: the new code reduced it in 11.4 s, the code before the fix died with 'Reached heap limit'. With a 20 GB heap the old code gave the same record and conflicts (sha256 62fe4496a985ac8a). Regression test: CONVERSATION_INTERRUPTED_REDUCTION_TEST.ts. Two refreshes of the laptop then finished on 2026-12-26, at 16:08 and 16:18."
   ]
 }
