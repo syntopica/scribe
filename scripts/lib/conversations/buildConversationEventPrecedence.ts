@@ -1,5 +1,4 @@
 import type { ConversationEvent } from './types/ConversationEvent'
-import type { ConversationRecord } from './types/ConversationRecord'
 
 /**
  * The precedences the fragments assert, over `events` by index: for each event,
@@ -8,14 +7,14 @@ import type { ConversationRecord } from './types/ConversationRecord'
  */
 export const buildConversationEventPrecedence = (
   events: ConversationEvent[],
-  fragments: ConversationRecord[],
+  eventIdsByFragment: string[][],
 ) => {
   const rank = new Map(events.map((event, index) => [event.id, index]))
   const after = events.map((): number[] => [])
   const waiting = events.map(() => 0)
   const seen = new Set<string>()
-  for (const fragment of fragments) {
-    const ranks = fragment.events.map((event) => rank.get(event.id))
+  for (const eventIds of eventIdsByFragment) {
+    const ranks = eventIds.map((id) => rank.get(id))
     for (let index = 1; index < ranks.length; index += 1) {
       const from = ranks[index - 1]
       const to = ranks[index]

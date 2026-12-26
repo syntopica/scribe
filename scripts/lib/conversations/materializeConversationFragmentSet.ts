@@ -1,8 +1,11 @@
+import { addConversationEventForms } from './addConversationEventForms'
 import { collectConversationEventVariants } from './collectConversationEventVariants'
 import { deriveConversationFragmentSetProvenance } from './deriveConversationFragmentSetProvenance'
 import { hashConversationFragment } from './hashConversationFragment'
 import { mergeConversationHosts } from './mergeConversationHosts'
 import { orderConversationEventsBySource } from './orderConversationEventsBySource'
+import type { ConversationEventForms } from './types/ConversationEventForms'
+import type { ConversationFragmentDigest } from './types/ConversationFragmentDigest'
 import type { ConversationFragmentSet } from './types/ConversationFragmentSet'
 import type { ConversationRecord } from './types/ConversationRecord'
 import { upgradeConversationRecord } from './upgradeConversationRecord'
@@ -23,23 +26,32 @@ import { upgradeConversationRecord } from './upgradeConversationRecord'
  * Fragments are upgraded before anything is read off them. A version 1 event
  * id is unqualified, so comparing the two schemas directly would carry the
  * same event twice under two ids.
+ *
+ * Fragments are read one at a time and only their digest is kept. A session
+ * that is still growing leaves one full copy per capture: on 2026-12-26 two of
+ * them held 26 and 21 copies, 1.2 to 1.5 GB each, and parsing a whole set at
+ * once ran every capture out of heap.
  */
 export const materializeConversationFragmentSet = (
-  fragments: ConversationRecord[],
+  fragments: Iterable<ConversationRecord>,
 ): ConversationFragmentSet => {
   // Hosts are unioned over every input before identical fragments collapse
   // to one: two machines' readings of the same bytes are one fragment and two
   // observations, and the second must not vanish with the duplicate.
-  const hosts = mergeConversationHosts(
-    ...fragments.map((fragment) => fragment.hosts),
-  )
-  const distinct = new Map<string, ConversationRecord>()
-  for (const fragment of fragments.map(upgradeConversationRecord)) {
-    distinct.set(hashConversationFragment(fragment), fragment)
+  let hosts: string[] | undefined
+  const distinct = new Map<string, ConversationFragmentDigest>()
+  const forms: ConversationEventForms = new Map()
+  for (const fragment of fragments) {
+    hosts = mergeConversationHosts(hosts, fragment.hosts)
+    const upgraded = upgradeConversationRecord(fragment)
+    const hash = hashConversationFragment(upgraded)
+    const { events, ...record } = upgraded
+    distinct.set(hash, { hash, record, eventIds: events.map(({ id }) => id) })
+    addConversationEventForms(forms, events)
   }
-  const ordered = [...distinct.entries()]
-    .toSorted(([left], [right]) => left.localeCompare(right))
-    .map(([hash, record]) => ({ hash, record }))
+  const ordered = [...distinct.values()].toSorted((left, right) =>
+    left.hash.localeCompare(right.hash),
+  )
 
   const first = ordered.at(0)
   if (first === undefined) {
@@ -55,13 +67,15 @@ export const materializeConversationFragmentSet = (
     }
   }
 
+  const eventIdsByFragment = ordered.map(({ eventIds }) => eventIds)
   const collected = collectConversationEventVariants(
-    ordered.map(({ record }) => record),
+    forms,
+    eventIdsByFragment.flat(),
   )
   const conflicts = collected.conflicts
   const events = orderConversationEventsBySource(
     collected.events,
-    ordered.map(({ record }) => record),
+    eventIdsByFragment,
   )
 
   // Sorted apart from the events: source order can run against the clock.

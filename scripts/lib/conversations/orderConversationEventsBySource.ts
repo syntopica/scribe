@@ -2,7 +2,6 @@ import { buildConversationEventPrecedence } from './buildConversationEventPreced
 import { createRankQueue } from './createRankQueue'
 import { listConversationEventsByTime } from './listConversationEventsByTime'
 import type { ConversationEvent } from './types/ConversationEvent'
-import type { ConversationRecord } from './types/ConversationRecord'
 
 /**
  * Put collected events in the order the source wrote them.
@@ -21,9 +20,12 @@ import type { ConversationRecord } from './types/ConversationRecord'
  */
 export const orderConversationEventsBySource = (
   events: ConversationEvent[],
-  fragments: ConversationRecord[],
+  eventIdsByFragment: string[][],
 ): ConversationEvent[] => {
-  const { after, waiting } = buildConversationEventPrecedence(events, fragments)
+  const { after, waiting } = buildConversationEventPrecedence(
+    events,
+    eventIdsByFragment,
+  )
   const byTime = listConversationEventsByTime(events)
   const position = events.map(() => 0)
   byTime.forEach((index, at) => {

@@ -22,6 +22,10 @@ import type { ConversationArchiveGeneration } from './types/ConversationArchiveG
  * boundary would keep answering "already published" for fragments the erasure
  * removed, and the next capture would quietly decline to republish the
  * sanitized ones.
+ *
+ * It also finishes what an interrupted run left: a conversation whose
+ * fragments were stored but not reduced is reduced here and marked for
+ * delivery. Once a day it also looks for records reduced from an older set.
  */
 export const openConversationArchiveState = async (options: {
   statePath: string
@@ -84,10 +88,21 @@ export const openConversationArchiveState = async (options: {
     }
     replayed++
   }
-  materializeConversations(state, touched)
-  // A segment replayed here arrived from somewhere other than this process --
-  // a sync, a seed, a capture whose state was lost -- so Atrium has not been
-  // handed what it changed either.
+  for (const id of state.unreducedConversationIds()) touched.add(id)
+  const reductionsDue = isConversationStateIntegrityCheckDue(
+    state.meta('reductionsCheckedAt'),
+    now,
+  )
+  if (reductionsDue) {
+    for (const id of state.outdatedConversationIds()) touched.add(id)
+  }
+  // Atrium has not been handed what any of these changed: a segment replayed
+  // here came from a sync, a seed or a capture whose state was lost. Marked
+  // before the reduction, so an interruption cannot lose the delivery.
   state.markPending([...touched])
+  materializeConversations(state, touched)
+  if (reductionsDue) {
+    state.setMeta('reductionsCheckedAt', new Date(now).toISOString())
+  }
   return { state, replayed, rebuilt, touched: [...touched] }
 }

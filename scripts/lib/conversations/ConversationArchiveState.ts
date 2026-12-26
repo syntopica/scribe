@@ -120,6 +120,11 @@ export class ConversationArchiveState {
    * A fragment already held is not re-inserted, but the hosts its new entry
    * names are unioned into the row: that is how a second machine's reading of
    * known bytes reaches the materialized record without a second fragment.
+   *
+   * A conversation that moved loses its materialized record and becomes
+   * pending in this same transaction. Its reduction runs later, and a process
+   * that dies in between leaves the segment recorded, so nothing would replay
+   * it: the missing record is what tells the next open to finish the work.
    */
   addSegment(options: {
     sha256: string
@@ -159,6 +164,16 @@ export class ConversationArchiveState {
         observe.run(JSON.stringify(union), entry.fragmentSha256)
         touched.add(entry.conversationId)
       }
+      const outdate = this.#database.prepare(
+        'DELETE FROM conversations WHERE id = ?',
+      )
+      const deliver = this.#database.prepare(
+        'INSERT OR IGNORE INTO pending_deliveries(conversation_id) VALUES (?)',
+      )
+      for (const id of touched) {
+        outdate.run(id)
+        deliver.run(id)
+      }
       this.#database.exec('COMMIT')
     } catch (error) {
       this.#database.exec('ROLLBACK')
@@ -167,19 +182,20 @@ export class ConversationArchiveState {
     return [...touched].toSorted((left, right) => left.localeCompare(right))
   }
 
-  fragments(conversationId: string) {
+  /** One copy at a time: a growing conversation's set does not fit in memory. */
+  *fragments(conversationId: string) {
     const statement = this.#database.prepare(
       'SELECT record_json, hosts_json FROM fragments WHERE conversation_id = ? ORDER BY fragment_sha256',
     )
-    return [...statement.iterate(conversationId)].map((row) => {
+    for (const row of statement.iterate(conversationId)) {
       const record = JSON.parse(
         String(row['record_json']),
       ) as ConversationRecord
       const hosts = mergeConversationHosts(
         JSON.parse(String(row['hosts_json'])) as string[],
       )
-      return hosts === undefined ? record : { ...record, hosts }
-    })
+      yield hosts === undefined ? record : { ...record, hosts }
+    }
   }
 
   /** The hosts recorded as having observed one fragment; empty when unknown. */
@@ -222,6 +238,38 @@ export class ConversationArchiveState {
       )
       .run(conversationId, JSON.stringify(record), conflicts.length)
     return { record, conflicts }
+  }
+
+  /** Conversations whose fragments were stored and never reduced. */
+  unreducedConversationIds() {
+    return this.#database
+      .prepare(
+        'SELECT conversation_id FROM fragments EXCEPT SELECT id FROM conversations',
+      )
+      .all()
+      .map((row) => String(row['conversation_id']))
+  }
+
+  /**
+   * Conversations whose record was reduced from fewer fragments than are held,
+   * told by the provenance hash, which covers the whole sorted set. It reads
+   * every record with several fragments, so it is not a check for every open.
+   */
+  outdatedConversationIds() {
+    const statement = this.#database.prepare(`
+      SELECT conversation_id,
+        group_concat(fragment_sha256, char(10) ORDER BY fragment_sha256) AS hashes,
+        (SELECT json_extract(record_json, '$.provenance.contentSha256')
+          FROM conversations WHERE id = conversation_id) AS reduced
+      FROM fragments GROUP BY conversation_id HAVING count(*) > 1
+    `)
+    const ids: string[] = []
+    for (const row of statement.iterate()) {
+      if (hashText(String(row['hashes'])) !== row['reduced']) {
+        ids.push(String(row['conversation_id']))
+      }
+    }
+    return ids
   }
 
   conversation(conversationId: string) {

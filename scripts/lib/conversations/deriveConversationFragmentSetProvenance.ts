@@ -1,7 +1,6 @@
 import { canonicalConversationRelativePaths } from './canonicalConversationRelativePaths'
 import { hashText } from './hashText'
 import type { ConversationProvenance } from './types/ConversationProvenance'
-import type { ConversationRecord } from './types/ConversationRecord'
 
 /**
  * Describe where a materialized record came from, over the whole set at once.
@@ -13,7 +12,10 @@ import type { ConversationRecord } from './types/ConversationRecord'
  * associative, and therefore what lets two hosts converge.
  */
 export const deriveConversationFragmentSetProvenance = (
-  fragments: { hash: string; record: ConversationRecord }[],
+  fragments: {
+    hash: string
+    record: { provenance: ConversationProvenance }
+  }[],
 ): ConversationProvenance => ({
   contentSha256: hashText(fragments.map(({ hash }) => hash).join('\n')),
   relativePath: canonicalConversationRelativePaths(

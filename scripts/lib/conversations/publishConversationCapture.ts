@@ -152,7 +152,6 @@ export const publishConversationCapture = async (options: {
     await flush()
 
     materializeConversations(state, touched)
-    state.markPending([...touched])
 
     for (const row of rows) {
       state.putArtifact({
