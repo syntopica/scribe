@@ -7,11 +7,15 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "credential-safety"
+  ],
   "created": "2026-12-26",
   "notes": [
     "The capture filter (scripts/lib/conversations/redactAssignedSecrets.ts, redactSensitiveText.ts) misses the forms that atrium closed in its own copy: quoted JSON keys, lowercase, camelCase and hyphenated names ending in a credential word, plain and bold labels, quoted values with spaces or brackets, --token/--api-key/--password flags, curl -u user:password, Authorization: Basic, and tokens glued to an underscore.",
     "Check each pattern for quadratic cost on repeated input as well; atrium found several over 10 s at 200,000 characters.",
-    "Atrium commits 12173cf and dfeff1a hold the rules and invented test cases to port."
+    "Atrium commits 12173cf and dfeff1a hold the rules and invented test cases to port.",
+    "2026-12-26: Verify the resulting access boundary with redacted metadata. For a rotation, check that the replacement works and the old credential no longer does."
   ],
   "done_when": [
     "The invented cases of atrium's tests/test_redact_sensitive_text.py pass in scribe, and 200,000 characters of each awkward input take under a second."

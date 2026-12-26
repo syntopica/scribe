@@ -7,9 +7,16 @@
   "type": "perf",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "validation"
+  ],
   "notes": [
     "Observation: each ran with `NODE_OPTIONS=--max-old-space-size=16384`, 3-5 GB resident and 45-50 minutes per step on 86,962 fragments; the default heap runs out. Next step: stream the known-value pre-pass instead of holding every planned fragment, then measure one plan with the default heap.",
     "2026-11-24 audit: verdict partial/unclear. Code read: planConversationArchiveErasureFromRoot already reads segments one at a time keeping only conversationId+fragment hash, and collectKnownSecretValues streams per segment keeping a Set of values (not planned fragments), so the \"stream the pre-pass\" step looks already true; no commit since 2026-11-06 touches these (last: 9e98be5, 5990299 perf of verify matcher). No doc or script sets max-old-space-size. Remaining memory sources unverified: Set of known values (~10k) and verify/apply holding a generation. Smallest next step: on the full archive run one `scribe erase plan` with the default heap and record peak RSS; if it fits, close, else profile apply/verify. Not run here (heavy).",
-    "2026-12-16: plan, verify and the known-value audit now stream each segment line by line, with a 257 MiB line limit. Apply still reads one whole segment at a time (about 480 MB). Left: run one `scribe erase plan` on the full archive with the default heap, record the peak RSS, and stream apply too if it does not fit."
+    "2026-12-16: plan, verify and the known-value audit now stream each segment line by line, with a 257 MiB line limit. Apply still reads one whole segment at a time (about 480 MB). Left: run one `scribe erase plan` on the full archive with the default heap, record the peak RSS, and stream apply too if it does not fit.",
+    "2026-12-26: Referenced changes present in local history: `9e98be5`. "
+  ],
+  "done_when": [
+    "Record the input, the expected result and the actual result for the named check."
   ]
 }

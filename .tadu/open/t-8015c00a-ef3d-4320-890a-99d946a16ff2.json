@@ -7,8 +7,15 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "credential-safety"
+  ],
   "created": "2026-12-26",
   "notes": [
-    "Atrium reported historic database credentials in archived material. New capture filters cannot remove previous copies. Scope affected sources privately, inventory retained versions, and verify a redacted dry-run plan and recovery before any separately authorized erasure. Never log values or identify the client publicly."
+    "Atrium reported historic database credentials in archived material. New capture filters cannot remove previous copies. Scope affected sources privately, inventory retained versions, and verify a redacted dry-run plan and recovery before any separately authorized erasure. Never log values or identify the client publicly.",
+    "2026-12-26: Distinguish removal from the current checkout from revocation at the issuing service. Keep secret values out of the evidence."
+  ],
+  "done_when": [
+    "Verify the resulting access boundary with redacted metadata. For a rotation, check that the replacement works and the old credential no longer does."
   ]
 }

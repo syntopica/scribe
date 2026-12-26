@@ -7,8 +7,16 @@
   "type": "chore",
   "priority": "low",
   "kind": "later",
+  "labels": [
+    "deferred-review"
+  ],
   "blocker": "Waits on the first real seeding pass (v2 stage 3) to measure RSS and segment size",
+  "unblock": "run the seeding pass, record peak RSS and segment size, retune or drop the count limit",
   "notes": [
-    "2026-11-24 audit: limit still 2000 in scripts/lib/conversations/constants/CONVERSATION_SEGMENT_FRAGMENT_LIMIT.ts and used in publishConversationCapture.ts; a 64 MiB byte bound was added later (b597ca0, CONVERSATION_SEGMENT_BYTE_LIMIT) after a 2000-fragment segment overran V8 string length, so the count is no longer the only guard. Left: run the seeding pass, record peak RSS and segment size, retune or drop the count limit. Not verifiable here."
+    "2026-11-24 audit: limit still 2000 in scripts/lib/conversations/constants/CONVERSATION_SEGMENT_FRAGMENT_LIMIT.ts and used in publishConversationCapture.ts; a 64 MiB byte bound was added later (b597ca0, CONVERSATION_SEGMENT_BYTE_LIMIT) after a 2000-fragment segment overran V8 string length, so the count is no longer the only guard. Left: run the seeding pass, record peak RSS and segment size, retune or drop the count limit. Not verifiable here.",
+    "2026-12-26: Referenced changes present in local history: `b597ca0`. Resolve the recorded dependency before verifying the outcome: Waits on the first real seeding pass (v2 stage 3) to measure RSS and segment size."
+  ],
+  "done_when": [
+    "Revisit only when the recorded trigger occurs. Document the outcome or the explicit decision to retire this request."
   ]
 }

@@ -7,6 +7,9 @@
   "type": "perf",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "validation"
+  ],
   "notes": [
     "rebuilding the disposable state of the real archive (57,181 conversations) took",
     "about 2h40 on a USB exFAT disk (about 28 ms per commit), and the full",
@@ -18,6 +21,10 @@
     "Next step: batch materialize and pending writes into bounded transactions, and",
     "have the drill log each step's start and end on stderr; then measure one",
     "rebuild again.",
-    "2026-11-24 audit: batching landed in 4f6c38f (materialize and pending writes via transaction() in ConversationArchiveState.ts, bounded transactions); drill logs each step start/end via logRecoveryDrillStep in runRecoveryDrillStep.ts; integrity check made daily in 90ad864. Left: one real rebuild timing on the archive (needs the USB disk/owner machine, not verified here). Next: run the rebuild, record duration vs the old 2h40."
+    "2026-11-24 audit: batching landed in 4f6c38f (materialize and pending writes via transaction() in ConversationArchiveState.ts, bounded transactions); drill logs each step start/end via logRecoveryDrillStep in runRecoveryDrillStep.ts; integrity check made daily in 90ad864. Left: one real rebuild timing on the archive (needs the USB disk/owner machine, not verified here). Next: run the rebuild, record duration vs the old 2h40.",
+    "2026-12-26: Referenced changes present in local history: `90ad864`, `4f6c38f`. Next check from the existing record: run the rebuild, record duration vs the old 2h40."
+  ],
+  "done_when": [
+    "Record the input, the expected result and the actual result for the named check."
   ]
 }

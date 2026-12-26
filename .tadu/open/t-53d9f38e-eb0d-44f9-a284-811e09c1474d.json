@@ -7,9 +7,16 @@
   "type": "perf",
   "priority": "low",
   "kind": "later",
+  "labels": [
+    "deferred-review"
+  ],
   "blocker": "No real artifact has missed the 22.691 s changed-pass bound; build only after a measured miss",
   "unblock": "A measured miss.",
   "notes": [
-    "2026-11-24 audit: still deliberately unbuilt; no suffix-resume code exists, and the doc comment in scripts/lib/conversations/captureConversationArtifactsIncrementally.ts (lines 28-30) records the decision (whole-artifact recapture on a miss). Nothing in src changed since 2026-09-09. The 1.72 s measurement was not re-run (no heavy commands). Next step: none until a measured miss; re-measure on check."
+    "2026-11-24 audit: still deliberately unbuilt; no suffix-resume code exists, and the doc comment in scripts/lib/conversations/captureConversationArtifactsIncrementally.ts (lines 28-30) records the decision (whole-artifact recapture on a miss). Nothing in src changed since 2026-09-09. The 1.72 s measurement was not re-run (no heavy commands). Next step: none until a measured miss; re-measure on check.",
+    "2026-12-26: Resolve the recorded dependency before verifying the outcome: No real artifact has missed the 22.691 s changed-pass bound; build only after a measured miss."
+  ],
+  "done_when": [
+    "Revisit only when the recorded trigger occurs. Document the outcome or the explicit decision to retire this request."
   ]
 }

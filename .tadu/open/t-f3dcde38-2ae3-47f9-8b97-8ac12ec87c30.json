@@ -7,8 +7,15 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "data-check"
+  ],
   "created": "2026-12-26",
   "notes": [
-    "conversationEventFromRecord.ts derives event identity from index and text alone. Atrium has to qualify it per conversation. Add a collision fixture and version the identity contract before planning migration, preserving existing references."
+    "conversationEventFromRecord.ts derives event identity from index and text alone. Atrium has to qualify it per conversation. Add a collision fixture and version the identity contract before planning migration, preserving existing references.",
+    "2026-12-26: Possible starting point in the checkout: `docs/adr/0002-canonical-conversation-transport.md`."
+  ],
+  "done_when": [
+    "Compare source and destination counts and inspect a representative record. Account for omissions or duplicates."
   ]
 }
