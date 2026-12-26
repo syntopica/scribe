@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-f3dcde38-2ae3-47f9-8b97-8ac12ec87c30",
+  "title": "Qualify canonical event IDs by conversation before migrating stored records",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "conversationEventFromRecord.ts derives event identity from index and text alone. Atrium has to qualify it per conversation. Add a collision fixture and version the identity contract before planning migration, preserving existing references."
+  ]
+}

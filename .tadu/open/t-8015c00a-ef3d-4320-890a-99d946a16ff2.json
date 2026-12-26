@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-8015c00a-ef3d-4320-890a-99d946a16ff2",
+  "title": "Verify historical credential removal under segment erasure",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "Atrium reported historic database credentials in archived material. New capture filters cannot remove previous copies. Scope affected sources privately, inventory retained versions, and verify a redacted dry-run plan and recovery before any separately authorized erasure. Never log values or identify the client publicly."
+  ]
+}
