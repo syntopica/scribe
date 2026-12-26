@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-844be412-1c09-4f22-9197-7c608273f83e",
+  "title": "Cover quoted keys, lowercase names, bold labels and credential flags in the capture redaction",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "The capture filter (scripts/lib/conversations/redactAssignedSecrets.ts, redactSensitiveText.ts) misses the forms that atrium closed in its own copy: quoted JSON keys, lowercase, camelCase and hyphenated names ending in a credential word, plain and bold labels, quoted values with spaces or brackets, --token/--api-key/--password flags, curl -u user:password, Authorization: Basic, and tokens glued to an underscore.",
+    "Check each pattern for quadratic cost on repeated input as well; atrium found several over 10 s at 200,000 characters.",
+    "Atrium commits 12173cf and dfeff1a hold the rules and invented test cases to port."
+  ],
+  "done_when": [
+    "The invented cases of atrium's tests/test_redact_sensitive_text.py pass in scribe, and 200,000 characters of each awkward input take under a second."
+  ]
+}
