@@ -1,5 +1,5 @@
 import { conversationTitle } from './conversationTitle'
-import { findArchivedRedaction } from './findArchivedRedaction'
+import { matchRenamedRedactions } from './matchRenamedRedactions'
 import type { ConversationRecord } from './types/ConversationRecord'
 
 /**
@@ -26,16 +26,14 @@ export const keepArchivedRedactions = (
       .map((event) => [event.id, event]),
   )
   // What no captured event claims by its id may be one of them, renamed.
-  const unclaimed = new Map(
-    [...redacted].filter(([id]) => !capturedIds.has(id)),
+  const renamed = matchRenamedRedactions(
+    captured.events.filter((event) => !archivedIds.has(event.id)),
+    [...redacted.values()].filter((event) => !capturedIds.has(event.id)),
   )
   const events = captured.events.map((event) => {
-    const kept = archivedIds.has(event.id)
-      ? redacted.get(event.id)
-      : findArchivedRedaction(event, [...unclaimed.values()])
-    if (kept === undefined) return event
-    unclaimed.delete(kept.id)
-    return kept.id === event.id && kept.text === event.text
+    const kept = redacted.get(event.id) ?? renamed.get(event.id)
+    return kept === undefined ||
+      (kept.id === event.id && kept.text === event.text)
       ? event
       : { ...event, id: kept.id, text: kept.text }
   })

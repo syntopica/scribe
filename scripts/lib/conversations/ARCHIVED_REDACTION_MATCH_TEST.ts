@@ -82,4 +82,36 @@ void test('a redacted text matches only what its literals line up with', () => {
   assert.ok(!isRedactionOfText(`a ${marker} b ${marker} c`, 'a 1 c'))
   assert.ok(!isRedactionOfText(`ab${marker}bc`, 'abc'))
   assert.ok(isRedactionOfText('plain', 'plain'))
+  assert.ok(isRedactionOfText(`Bearer ${marker}`, `bearer ${marker}`))
+})
+
+void test('an event that is only a marker leaves the others to their own', () => {
+  const time = '2026-09-01T12:00:00.000Z'
+  const archived = recordWithEvents([
+    userMessageEvent('old-marker', '[REDACTED:secret]', time),
+    userMessageEvent('old-text', 'the word was [REDACTED:secret] here', time),
+  ])
+  assert.deepEqual(
+    keepArchivedRedactions(
+      recordWithEvents([
+        userMessageEvent('new-text', 'the word was kestrel here', time),
+        userMessageEvent('new-marker', 'kestrel', time),
+      ]),
+      archived,
+    ).events,
+    archived.events.toReversed(),
+  )
+})
+
+void test('tool output archived as the user is recognized', () => {
+  const archived = recordWithEvents([
+    userMessageEvent('old', 'the word was [REDACTED:secret] here'),
+  ])
+  const [kept] = keepArchivedRedactions(
+    recordWithEvents([
+      { ...userMessageEvent('new', 'the word was kestrel here'), role: 'tool' },
+    ]),
+    archived,
+  ).events
+  assert.equal(kept?.text, archived.events[0]?.text)
 })
