@@ -26,8 +26,9 @@ release.
 
 ### Fixed
 
-- A redaction replaces a known value whole where a pattern stops inside it, as
-  at the comma of an unquoted password, and where two known values overlap.
+- A redaction hides everything either the patterns or the known values find in
+  the text as it came, so a value a pattern cuts, as at the comma of an unquoted
+  password, or two that overlap leave no piece in sight.
 - A random password with two slashes is no longer taken for a path, which kept
   its bare copies readable.
 - The name `1Password` after the word "password" is no longer redacted.

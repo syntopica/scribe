@@ -9,7 +9,8 @@ void test('a known value a pattern stops inside goes whole', () => {
     ['vK7q', 'Zp2x'],
     ['Rt9w', 'Lm4s'],
   ].map((parts) => parts.join('')) as [string, string]
-  const known = createKnownSecretRedactor([`${head},${tail}`])
+  // The head is known too: it is what the pattern itself removed.
+  const known = createKnownSecretRedactor([`${head},${tail}`, head])
   for (const text of [
     `DB_PASSWORD=${head},${tail}`,
     `password=${head},${tail} host=a`,
@@ -31,7 +32,23 @@ void test('two known values that overlap leave nothing between them', () => {
   assert.deepEqual(known('so alpha-one two three it is'), {
     text: 'so [REDACTED:secret] it is',
     redactions: 1,
+    ranges: [{ start: 3, end: 22 }],
   })
+})
+
+void test('a known value inside a labelled one does not free the rest', () => {
+  const [head, tail, first] = [
+    ['vK7q', 'Zp2x'],
+    ['Rt9w', 'Lm4s'],
+    ['Hd3n', 'Bw8c'],
+  ].map((parts) => parts.join('')) as [string, string, string]
+  const known = createKnownSecretRedactor([`${head},${tail}`, first])
+  const { text } = redactConversationText(
+    `password=${head},${tail} token=${first}-${tail}x and ${first}`,
+    known,
+  )
+  for (const value of [head, tail, first]) assert.ok(!text.includes(value))
+  assert.match(text, /^password=.* token=.* and \[REDACTED:secret\]$/u)
 })
 
 void test('a random password with slashes is searched for, a path is not', () => {

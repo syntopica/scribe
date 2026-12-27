@@ -5,6 +5,7 @@ import { isBoundedOccurrence } from './isBoundedOccurrence'
 import { leadingWindowWeight } from './leadingWindowWeight'
 import { rollTextWindowHash } from './rollTextWindowHash'
 import type { KnownSecretRedactor } from './types/KnownSecretRedactor'
+import type { TextRange } from './types/TextRange'
 
 /**
  * A redactor for the values already removed elsewhere in the archive.
@@ -21,10 +22,8 @@ export const createKnownSecretRedactor = (
   const leading = leadingWindowWeight(width)
   return (text) => {
     if (byPrefix.size === 0 || text.length < width)
-      return { text, redactions: 0 }
-    const pieces: string[] = []
-    let copied = 0
-    let redactions = 0
+      return { text, redactions: 0, ranges: [] }
+    const ranges: TextRange[] = []
     let hash = hashTextWindow(text, 0, width)
     for (let start = 0; ; start++) {
       const value = byPrefix
@@ -34,13 +33,12 @@ export const createKnownSecretRedactor = (
             text.startsWith(candidate, start) &&
             isBoundedOccurrence(text, start, candidate.length),
         )
-      if (value !== undefined && start + value.length > copied) {
+      if (value !== undefined) {
+        const end = start + value.length
+        const last = ranges.at(-1)
         // A value that begins inside the last one only makes it longer.
-        if (start >= copied) {
-          pieces.push(text.slice(copied, start), '[REDACTED:secret]')
-          redactions++
-        }
-        copied = start + value.length
+        if (last === undefined || start >= last.end) ranges.push({ start, end })
+        else last.end = Math.max(last.end, end)
       }
       if (start + width >= text.length) break
       hash = rollTextWindowHash(
@@ -50,8 +48,18 @@ export const createKnownSecretRedactor = (
         leading,
       )
     }
-    if (redactions === 0) return { text, redactions }
-    pieces.push(text.slice(copied))
-    return { text: pieces.join(''), redactions }
+    if (ranges.length === 0) return { text, redactions: 0, ranges }
+    const kept: string[] = []
+    let copied = 0
+    for (const { start, end } of ranges) {
+      kept.push(text.slice(copied, start))
+      copied = end
+    }
+    kept.push(text.slice(copied))
+    return {
+      text: kept.join('[REDACTED:secret]'),
+      redactions: ranges.length,
+      ranges,
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { addKnownSecretValues } from './addKnownSecretValues'
+import { alignRedactedText } from './alignRedactedText'
 import { applyRedactionPattern } from './applyRedactionPattern'
 import { applyRedactionRules } from './applyRedactionRules'
 import { characterClassChangeRate } from './characterClassChangeRate'
@@ -59,9 +60,9 @@ import { countBelow } from './countBelow'
 import { countOccurrences } from './countOccurrences'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
 import { credentialFlagValueEnd } from './credentialFlagValueEnd'
-import { cutsKnownSecret } from './cutsKnownSecret'
 import { hashText } from './hashText'
 import { hasTokenShape } from './hasTokenShape'
+import { hideRangesInLiteral } from './hideRangesInLiteral'
 import { holdsEscapedPrivateKey } from './holdsEscapedPrivateKey'
 import { isAlphanumericCharacter } from './isAlphanumericCharacter'
 import { isBase64Character } from './isBase64Character'
@@ -178,7 +179,8 @@ export const conversationRedactorSha256 = () =>
       redactSensitiveText,
       redactConversationRecord,
       listChosenSecrets,
-      cutsKnownSecret,
+      alignRedactedText,
+      hideRangesInLiteral,
       isBase64Character,
       PEM_BODY_PREFIX_MAX_LENGTH,
       isPemBodyLine,

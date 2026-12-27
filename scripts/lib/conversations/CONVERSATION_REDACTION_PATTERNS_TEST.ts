@@ -198,10 +198,12 @@ void test('a known value is replaced only as a token of its own', () => {
   assert.deepEqual(redact(`use ${value} here`), {
     text: 'use [REDACTED:secret] here',
     redactions: 1,
+    ranges: [{ start: 4, end: 4 + value.length }],
   })
   assert.deepEqual(redact(`hash a${value}b stays`), {
     text: `hash a${value}b stays`,
     redactions: 0,
+    ranges: [],
   })
 })
 
