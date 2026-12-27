@@ -3,6 +3,7 @@ import test from 'node:test'
 import { createChosenSecretFixture } from './fixtures/createChosenSecretFixture'
 import { redactFragmentsInArchive } from './fixtures/redactFragmentsInArchive'
 import { hashConversationFragment } from './hashConversationFragment'
+import { leavesNoPartOfValue } from './leavesNoPartOfValue'
 import { validateConversationErasurePlan } from './validators/validateConversationErasurePlan'
 
 void test('a word a person points out is replaced everywhere and never written in the plan', async (context) => {
@@ -39,6 +40,7 @@ void test('a passage that does not fit its fragment is refused', async (context)
       { ...passage, fragmentSha256: hashConversationFragment(bare), start: 7 },
       /does not redact/,
     ],
+    [{ ...passage, length: passage.length - 1 }, /part of a longer word/],
   ] as const)
     await assert.rejects(
       redactFragmentsInArchive(context, [labelled, bare], ['l'], [wrong]),
@@ -57,4 +59,20 @@ void test('a plan refuses a malformed passage', async (context) => {
       }),
     /chosenSecrets is a list of passages/,
   )
+  assert.throws(
+    () =>
+      validateConversationErasurePlan({
+        ...plan,
+        chosenSecrets: [{ ...passage, fragmentSha256: 'a'.repeat(64) }],
+      }),
+    /does not replace/,
+  )
+})
+
+void test('a value a pattern would cut in two is not left half readable', () => {
+  const { word, labelled } = createChosenSecretFixture()
+  const text = labelled.events[0]?.text ?? ''
+  assert.equal(leavesNoPartOfValue(text, word), true)
+  assert.equal(leavesNoPartOfValue(`it was ${word}`, word), true)
+  assert.equal(leavesNoPartOfValue(text, `${word}" for`), false)
 })

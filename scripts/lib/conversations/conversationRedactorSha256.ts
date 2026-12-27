@@ -56,6 +56,7 @@ import { VALUE_JOINER_PATTERN } from './constants/VALUE_JOINER_PATTERN'
 import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { VENDOR_TOKEN_PATTERNS } from './constants/VENDOR_TOKEN_PATTERNS'
 import { countBelow } from './countBelow'
+import { countBoundedOccurrences } from './countBoundedOccurrences'
 import { countOccurrences } from './countOccurrences'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
 import { credentialFlagValueEnd } from './credentialFlagValueEnd'
@@ -96,6 +97,8 @@ import { isUpperCaseText } from './isUpperCaseText'
 import { isUuidValue } from './isUuidValue'
 import { isVariableNameValue } from './isVariableNameValue'
 import { leadingKeyMaterialLength } from './leadingKeyMaterialLength'
+import { leavesNoPartOfValue } from './leavesNoPartOfValue'
+import { listChosenSecrets } from './listChosenSecrets'
 import { listKeyMaterialLines } from './listKeyMaterialLines'
 import { listRecordRedactedSecrets } from './listRecordRedactedSecrets'
 import { listRedactedSecrets } from './listRedactedSecrets'
@@ -174,6 +177,9 @@ export const conversationRedactorSha256 = () =>
       isSchemeRelativeUrl,
       redactSensitiveText,
       redactConversationRecord,
+      listChosenSecrets,
+      leavesNoPartOfValue,
+      countBoundedOccurrences,
       isBase64Character,
       PEM_BODY_PREFIX_MAX_LENGTH,
       isPemBodyLine,

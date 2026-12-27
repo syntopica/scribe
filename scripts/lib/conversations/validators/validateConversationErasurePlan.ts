@@ -1,4 +1,5 @@
 import { acceptsChosenSecrets } from '../acceptsChosenSecrets'
+import { assertChosenSecretsArePlanned } from '../assertChosenSecretsArePlanned'
 import { isConversationDigest } from '../isConversationDigest'
 import { isConversationErasureReason } from '../isConversationErasureReason'
 import type { ConversationErasurePlan } from '../types/ConversationErasurePlan'
@@ -81,5 +82,7 @@ export const validateConversationErasurePlan = (
       'conversationIds must be the sorted, unique ids of conversations, in the same order',
     )
   }
-  return plan as ConversationErasurePlan
+  const valid = plan as ConversationErasurePlan
+  assertChosenSecretsArePlanned(valid)
+  return valid
 }
