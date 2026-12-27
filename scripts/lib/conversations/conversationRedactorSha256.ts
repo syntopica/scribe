@@ -18,9 +18,11 @@ import { CREDENTIAL_WORD_PATTERN } from './constants/CREDENTIAL_WORD_PATTERN'
 import { CURL_COMMAND_PATTERN } from './constants/CURL_COMMAND_PATTERN'
 import { CURL_PASSWORD_PATTERN } from './constants/CURL_PASSWORD_PATTERN'
 import { CURL_USER_PATTERN } from './constants/CURL_USER_PATTERN'
+import { DATABASE_CLIENT_PASSWORD_PATTERN } from './constants/DATABASE_CLIENT_PASSWORD_PATTERN'
 import { ENVIRONMENT_ASSIGNMENT_PATTERN } from './constants/ENVIRONMENT_ASSIGNMENT_PATTERN'
 import { ESCAPED_PRIVATE_KEY_PATTERN } from './constants/ESCAPED_PRIVATE_KEY_PATTERN'
 import { GENERIC_TOKEN_PATTERNS } from './constants/GENERIC_TOKEN_PATTERNS'
+import { GLUED_LEFT_EDGE_PATTERN } from './constants/GLUED_LEFT_EDGE_PATTERN'
 import { IDENTIFIER_KEY_LABEL_END_PATTERN } from './constants/IDENTIFIER_KEY_LABEL_END_PATTERN'
 import { INLINE_SECRET_PATTERN } from './constants/INLINE_SECRET_PATTERN'
 import { JOINED_NAME_MAX_LENGTH } from './constants/JOINED_NAME_MAX_LENGTH'
@@ -70,6 +72,7 @@ import { isBoundedOccurrence } from './isBoundedOccurrence'
 import { isCodeExpressionValue } from './isCodeExpressionValue'
 import { isCodeReferenceValue } from './isCodeReferenceValue'
 import { isCredentialValue } from './isCredentialValue'
+import { isDatabaseClientPassword } from './isDatabaseClientPassword'
 import { isDigitlessPasswordValue } from './isDigitlessPasswordValue'
 import { isFilePathValue } from './isFilePathValue'
 import { isIdentifierUnderKey } from './isIdentifierUnderKey'
@@ -122,6 +125,7 @@ import { redactConversationText } from './redactConversationText'
 import { redactCredentialFlags } from './redactCredentialFlags'
 import { redactCurlCommandPasswords } from './redactCurlCommandPasswords'
 import { redactCurlUserPasswords } from './redactCurlUserPasswords'
+import { redactDatabaseClientPasswords } from './redactDatabaseClientPasswords'
 import { redactedValueEnd } from './redactedValueEnd'
 import { redactEnvironmentSecretAssignments } from './redactEnvironmentSecretAssignments'
 import { redactEscapedPrivateKeyLine } from './redactEscapedPrivateKeyLine'
@@ -196,6 +200,7 @@ export const conversationRedactorSha256 = () =>
       isKnownSecretCandidate,
       redactConversationText,
       isBoundedOccurrence,
+      GLUED_LEFT_EDGE_PATTERN,
       isAlphanumericCharacter,
       opensPrivateKeyBlock,
       looksLikePemBodyLine,
@@ -249,6 +254,7 @@ export const conversationRedactorSha256 = () =>
       CREDENTIAL_FLAG_PATTERN,
       CREDENTIAL_WORD_PATTERN,
       CURL_COMMAND_PATTERN,
+      DATABASE_CLIENT_PASSWORD_PATTERN,
       CURL_PASSWORD_PATTERN,
       CURL_USER_PATTERN,
       GENERIC_TOKEN_PATTERNS,
@@ -288,6 +294,8 @@ export const conversationRedactorSha256 = () =>
       redactCredentialFlags,
       redactCurlCommandPasswords,
       redactCurlUserPasswords,
+      redactDatabaseClientPasswords,
+      isDatabaseClientPassword,
       redactMatchedValues,
       redactNamedSecrets,
       redactNamedSecretsInLine,

@@ -84,4 +84,7 @@ export const REDACTION_AWKWARD_UNITS: readonly string[] = [
   'curl \\"a\\\\"',
   'curl "\\"',
   'curl -u :',
+  'mysql ',
+  'mysql -p',
+  'mysql -p\\\n',
 ]

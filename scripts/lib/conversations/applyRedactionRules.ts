@@ -6,6 +6,7 @@ import { redactAtriumKeys } from './redactAtriumKeys'
 import { redactBasicAuthorization } from './redactBasicAuthorization'
 import { redactCredentialFlags } from './redactCredentialFlags'
 import { redactCurlUserPasswords } from './redactCurlUserPasswords'
+import { redactDatabaseClientPasswords } from './redactDatabaseClientPasswords'
 import { redactEnvironmentSecretAssignments } from './redactEnvironmentSecretAssignments'
 import { redactInlinePrivateKeys } from './redactInlinePrivateKeys'
 import { redactLabelledInlineSecrets } from './redactLabelledInlineSecrets'
@@ -27,6 +28,7 @@ export const applyRedactionRules = (input: string): RedactedText => {
     redactBasicAuthorization,
     redactCurlUserPasswords,
     redactCredentialFlags,
+    redactDatabaseClientPasswords,
     ...GENERIC_TOKEN_PATTERNS.map(
       ([pattern, replacement]) =>
         (value: string) =>
