@@ -4,6 +4,7 @@ import { readConversationIdsFile } from '../lib/conversations/readConversationId
 import { writeNewConversationJsonFile } from '../lib/conversations/writeNewConversationJsonFile'
 import { flagValue } from '../lib/machine/cli/flagValue'
 import { flagValues } from '../lib/machine/cli/flagValues'
+import { conversationWorkersFlag } from './conversationWorkersFlag'
 
 /**
  * Write a reviewable erasure plan for the named conversations to `--output`.
@@ -46,6 +47,10 @@ export const conversationsErasePlan = async (argv: string[]) => {
   const unredactable = new Set<string>()
   const plan = await planConversationArchiveErasureFromRoot({
     root: resolve(requestedRoot),
+    workers: conversationWorkersFlag(argv),
+    report: (line) => {
+      console.error(line)
+    },
     createdAt: new Date(flagValue(argv, '--now') ?? Date.now()).toISOString(),
     reason,
     removeConversationIds: requested,

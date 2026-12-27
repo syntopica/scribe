@@ -1,9 +1,6 @@
-import { createNeedleMatcher } from './createNeedleMatcher'
-import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
-import { listConversationFieldLeaks } from './listConversationFieldLeaks'
-import { listUnredactableConversationFields } from './listUnredactableConversationFields'
 import { readConversationArchiveGenerationManifest } from './readConversationArchiveGenerationManifest'
+import { spreadConversationSegments } from './spreadConversationSegments'
 import type { ConversationFieldLeak } from './types/ConversationFieldLeak'
 import type { ScanConversationGenerationForLeaksOptions } from './types/ScanConversationGenerationForLeaksOptions'
 
@@ -23,18 +20,22 @@ export const scanConversationGenerationForLeaks = async (
       options.root,
       options.generationId,
     )
-  const contains = createNeedleMatcher(options.needles)
   const containing: ConversationFieldLeak[] = []
   const unredactable: ConversationFieldLeak[] = []
-  for (const sha256 of await listConversationArchiveSegments(segments))
-    await forEachConversationArchiveSegmentEntry(
-      { segmentsDirectory: segments, sha256, generation },
-      (entry) => {
-        containing.push(...listConversationFieldLeaks(entry, contains))
-        if (!options.conversationIds.has(entry.conversationId)) return
-        for (const field of listUnredactableConversationFields(entry))
-          unredactable.push({ fragmentSha256: entry.fragmentSha256, field })
-      },
-    )
+  for await (const found of spreadConversationSegments({
+    segmentsDirectory: segments,
+    segmentSha256: await listConversationArchiveSegments(segments),
+    generation,
+    workers: options.workers,
+    report: options.report,
+    task: 'leakScan',
+    context: {
+      needles: options.needles,
+      conversationIds: options.conversationIds,
+    },
+  })) {
+    for (const leak of found.containing) containing.push(leak)
+    for (const leak of found.unredactable) unredactable.push(leak)
+  }
   return { containing, unredactable }
 }

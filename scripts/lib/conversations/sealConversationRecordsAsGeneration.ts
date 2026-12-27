@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
+import { once } from 'node:events'
 import { createWriteStream, promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { CONVERSATION_BASE_GENERATION_ID } from './constants/CONVERSATION_BASE_GENERATION_ID'
+import { MAX_CONVERSATION_SEGMENT_LINE_BYTES } from './constants/MAX_CONVERSATION_SEGMENT_LINE_BYTES'
 import { conversationFragmentBucketIndex } from './conversationFragmentBucketIndex'
 import { forEachLfLine } from './forEachLfLine'
 import { hashConversationFragment } from './hashConversationFragment'
@@ -41,7 +43,9 @@ export const sealConversationRecordsAsGeneration = async (
       )
       const stream = streams[index]
       if (stream === undefined) throw new Error('bucket stream is missing')
-      stream.write(`${JSON.stringify(record)}\n`)
+      // Waiting for the disk keeps unwritten records out of memory.
+      if (!stream.write(`${JSON.stringify(record)}\n`))
+        await once(stream, 'drain')
     }
     for (const stream of streams) {
       await new Promise<void>((resolve, reject) => {
@@ -59,12 +63,21 @@ export const sealConversationRecordsAsGeneration = async (
         ? {}
         : { parentGenerationId: options.parentGenerationId }),
       baseSegments: (async function* () {
-        for (const path of paths) {
+        for (const [index, path] of paths.entries()) {
+          options.report?.(
+            `seal: bucket ${String(index + 1)}/${String(paths.length)}`,
+          )
           const fragments: ConversationRecord[] = []
-          await forEachLfLine(path, (line) => {
-            if (line.length === 0) return
-            fragments.push(JSON.parse(line) as ConversationRecord)
-          })
+          await forEachLfLine(
+            path,
+            (line) => {
+              if (line.length === 0) return
+              fragments.push(JSON.parse(line) as ConversationRecord)
+            },
+            undefined,
+            // A spooled record may be as large as the segment line it came from.
+            MAX_CONVERSATION_SEGMENT_LINE_BYTES,
+          )
           if (fragments.length === 0) continue
           yield serializeConversationSegment({
             fragments,

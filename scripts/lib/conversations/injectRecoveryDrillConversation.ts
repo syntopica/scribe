@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { activateConversationArchiveGeneration } from './activateConversationArchiveGeneration'
+import { conversationSealBucketCount } from './conversationSealBucketCount'
 import { createRecoveryDrillConversation } from './createRecoveryDrillConversation'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { readConversationArchiveGeneration } from './readConversationArchiveGeneration'
@@ -29,7 +30,7 @@ export const injectRecoveryDrillConversation = async (
       const sealed = await sealConversationRecordsAsGeneration({
         root: options.root,
         createdAt: options.createdAt,
-        buckets: 32,
+        buckets: await conversationSealBucketCount(segments, present),
         parentGenerationId: generation.generationId,
         records: (async function* () {
           yield* streamConversationErasureSurvivors({

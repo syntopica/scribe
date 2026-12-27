@@ -7,4 +7,6 @@ export interface SealConversationRecordsAsGenerationOptions {
   createdAt: string
   buckets: number
   parentGenerationId?: string
+  /** Receives one progress line per sealed bucket. */
+  report?: ((line: string) => void) | undefined
 }

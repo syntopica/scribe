@@ -1,10 +1,6 @@
-import type { ConversationArchiveGeneration } from './ConversationArchiveGeneration'
-import type { ConversationFragmentEntry } from './ConversationFragmentEntry'
+import type { ConversationSegmentPass } from './ConversationSegmentPass'
 
-export interface CollectKnownSecretValuesOptions {
-  segmentsDirectory: string
-  segmentSha256: string[]
-  generation: ConversationArchiveGeneration
-  /** Which entries the redaction covers; values come from those alone. */
-  includes: (entry: ConversationFragmentEntry) => boolean
+/** The segments to read and the fragments whose values count. */
+export interface CollectKnownSecretValuesOptions extends ConversationSegmentPass {
+  planned: ReadonlySet<string>
 }

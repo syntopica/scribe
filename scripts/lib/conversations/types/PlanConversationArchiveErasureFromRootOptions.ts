@@ -18,4 +18,8 @@ export interface PlanConversationArchiveErasureFromRootOptions {
    * cannot clean those, and verify will fail on them.
    */
   unredactableConversationIds?: Set<string>
+  /** Worker threads to read segments with. */
+  workers?: number | undefined
+  /** Receives one progress line per finished segment. */
+  report?: ((line: string) => void) | undefined
 }

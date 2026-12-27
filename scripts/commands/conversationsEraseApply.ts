@@ -6,6 +6,7 @@ import { recordConversationErasureTarget } from '../lib/conversations/recordConv
 import { replaceConversationJsonFile } from '../lib/conversations/replaceConversationJsonFile'
 import { withArchiveWriteLock } from '../lib/conversations/withArchiveWriteLock'
 import { flagValue } from '../lib/machine/cli/flagValue'
+import { conversationWorkersFlag } from './conversationWorkersFlag'
 
 /**
  * Seal the generation a reviewed plan describes, record its id in the plan
@@ -42,6 +43,10 @@ export const conversationsEraseApply = async (argv: string[]) => {
       const sealed = await applyConversationArchiveErasure({
         root,
         plan,
+        workers: conversationWorkersFlag(argv),
+        report: (line) => {
+          console.error(line)
+        },
         createdAt: new Date(
           flagValue(argv, '--now') ?? Date.now(),
         ).toISOString(),

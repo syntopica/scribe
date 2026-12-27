@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { readConversationErasurePlanFile } from '../lib/conversations/readConversationErasurePlanFile'
 import { verifyConversationArchiveErasure } from '../lib/conversations/verifyConversationArchiveErasure'
 import { flagValue } from '../lib/machine/cli/flagValue'
+import { conversationWorkersFlag } from './conversationWorkersFlag'
 
 /**
  * Check the generation an applied plan names is the old one minus exactly the
@@ -29,6 +30,10 @@ export const conversationsEraseVerify = async (argv: string[]) => {
   }
   const report = await verifyConversationArchiveErasure({
     root: resolve(requestedRoot),
+    workers: conversationWorkersFlag(argv),
+    report: (line) => {
+      console.error(line)
+    },
     plan,
     generationId: plan.toGenerationId,
   })

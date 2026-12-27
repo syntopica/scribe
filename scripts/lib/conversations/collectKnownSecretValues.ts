@@ -1,10 +1,10 @@
-import { addKnownSecretValues } from './addKnownSecretValues'
-import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
+import { isKnownSecretCandidate } from './isKnownSecretCandidate'
+import { spreadConversationSegments } from './spreadConversationSegments'
 import type { CollectKnownSecretValuesOptions } from './types/CollectKnownSecretValuesOptions'
 
 /**
- * Every token-shaped value the pattern redactor removes from the entries a
- * redaction covers, read one entry at a time.
+ * Every span the pattern redactor removes from the planned fragments, and the
+ * token-shaped ones among them.
  *
  * Plan, apply and verify each derive the set from the same generation and the
  * same redactor, both of which the plan pins, so the set itself is never
@@ -13,17 +13,15 @@ import type { CollectKnownSecretValuesOptions } from './types/CollectKnownSecret
 export const collectKnownSecretValues = async (
   options: CollectKnownSecretValuesOptions,
 ) => {
-  const values = new Set<string>()
-  for (const sha256 of options.segmentSha256)
-    await forEachConversationArchiveSegmentEntry(
-      {
-        segmentsDirectory: options.segmentsDirectory,
-        sha256,
-        generation: options.generation,
-      },
-      (entry) => {
-        if (options.includes(entry)) addKnownSecretValues(entry.record, values)
-      },
-    )
-  return values
+  const spans = new Set<string>()
+  for await (const found of spreadConversationSegments({
+    ...options,
+    task: 'redactedSpans',
+    context: { planned: options.planned },
+  }))
+    for (const span of found) spans.add(span)
+  return {
+    spans,
+    values: new Set([...spans].filter(isKnownSecretCandidate)),
+  }
 }

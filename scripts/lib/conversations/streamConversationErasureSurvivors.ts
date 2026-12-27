@@ -22,6 +22,7 @@ export const streamConversationErasureSurvivors = async function* (
       sha256,
       generation: options.generation,
     })
+    await options.beforeSegment?.()
     for (const entry of segment.entries) {
       const record =
         entry.hosts === undefined
@@ -34,7 +35,7 @@ export const streamConversationErasureSurvivors = async function* (
       }
       options.removed.add(entry.fragmentSha256)
       if (options.replace === undefined) continue
-      const replacement = options.replace(record)
+      const replacement = options.replace(record, entry.fragmentSha256)
       options.replaced?.set(
         entry.fragmentSha256,
         hashConversationFragment(replacement),

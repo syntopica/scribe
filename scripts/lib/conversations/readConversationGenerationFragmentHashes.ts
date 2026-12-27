@@ -1,6 +1,7 @@
-import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { readConversationArchiveGenerationManifest } from './readConversationArchiveGenerationManifest'
+import { spreadConversationSegments } from './spreadConversationSegments'
+import type { ConversationPassSettings } from './types/ConversationPassSettings'
 
 /**
  * Every fragment hash one generation holds, read through its barrier.
@@ -13,33 +14,34 @@ import { readConversationArchiveGenerationManifest } from './readConversationArc
 export const readConversationGenerationFragmentHashes = async (
   root: string,
   generationId: string,
+  settings: ConversationPassSettings = {},
 ) => {
   const { generation, segments } =
     await readConversationArchiveGenerationManifest(root, generationId)
   const present = await listConversationArchiveSegments(segments)
+  const fragments = new Set<string>()
   const problems = generation.baseSegmentSha256
     .filter((sha256) => !present.includes(sha256))
     .map(
       (sha256) =>
         `generation ${generationId}: base segment ${sha256} is missing`,
     )
-  const fragments = new Set<string>()
-  for (const sha256 of present) {
-    try {
-      // Counted only once the whole segment has proved itself.
-      const hashes: string[] = []
-      await forEachConversationArchiveSegmentEntry(
-        { segmentsDirectory: segments, sha256, generation },
-        (entry) => hashes.push(entry.fragmentSha256),
-      )
-      for (const hash of hashes) fragments.add(hash)
-    } catch (error) {
+  let index = 0
+  for await (const found of spreadConversationSegments({
+    ...settings,
+    segmentsDirectory: segments,
+    segmentSha256: present,
+    generation,
+    task: 'fragmentHash',
+    context: undefined,
+  })) {
+    const sha256 = present[index++] ?? ''
+    if (found.problem === undefined)
+      for (const hash of found.fragments) fragments.add(hash)
+    else
       problems.push(
-        `generation ${generationId}: segment ${sha256}: ${
-          error instanceof Error ? error.message : 'unreadable'
-        }`,
+        `generation ${generationId}: segment ${sha256}: ${found.problem}`,
       )
-    }
   }
   return { fragments, problems }
 }

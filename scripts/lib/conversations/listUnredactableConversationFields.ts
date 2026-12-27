@@ -12,8 +12,8 @@ import type { ConversationFragmentEntry } from './types/ConversationFragmentEntr
  */
 export const listUnredactableConversationFields = (
   entry: ConversationFragmentEntry,
+  spans: readonly string[] = listRecordRedactedSpans(entry.record),
 ) => {
-  const spans = listRecordRedactedSpans(entry.record)
   return listConversationStringFields(entry, 'entry')
     .filter(
       ({ path, text }) =>

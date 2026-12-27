@@ -36,13 +36,16 @@ import type { VerifyConversationArchiveErasureOptions } from './types/VerifyConv
 export const verifyConversationArchiveErasure = async (
   options: VerifyConversationArchiveErasureOptions,
 ) => {
+  const settings = { workers: options.workers, report: options.report }
   const before = await readConversationGenerationFragmentHashes(
     options.root,
     options.plan.fromGenerationId,
+    settings,
   )
   const after = await readConversationGenerationFragmentHashes(
     options.root,
     options.generationId,
+    settings,
   )
   const planned = new Set(
     options.plan.conversations.flatMap((entry) => entry.removedFragmentSha256),
@@ -55,6 +58,7 @@ export const verifyConversationArchiveErasure = async (
           root: options.root,
           generationId: options.plan.fromGenerationId,
           planned,
+          ...settings,
         })
       : undefined
   const replaced = redaction?.replaced ?? new Map<string, string>()
@@ -89,6 +93,7 @@ export const verifyConversationArchiveErasure = async (
           generationId: options.generationId,
           needles: redaction.spans,
           conversationIds: new Set(options.plan.conversationIds),
+          ...settings,
         })
   const secretsPresent = [
     ...new Set(leaks.containing.map((leak) => leak.fragmentSha256)),

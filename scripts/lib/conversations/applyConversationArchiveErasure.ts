@@ -1,11 +1,11 @@
 import { collectKnownSecretValues } from './collectKnownSecretValues'
 import { conversationRedactorSha256 } from './conversationRedactorSha256'
-import { createKnownSecretRedactor } from './createKnownSecretRedactor'
+import { conversationSealBucketCount } from './conversationSealBucketCount'
 import { hashConversationSegmentSet } from './hashConversationSegmentSet'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { readConversationArchiveGeneration } from './readConversationArchiveGeneration'
-import { redactConversationRecord } from './redactConversationRecord'
 import { sealConversationRecordsAsGeneration } from './sealConversationRecordsAsGeneration'
+import { spreadConversationSegments } from './spreadConversationSegments'
 import { streamConversationErasureSurvivors } from './streamConversationErasureSurvivors'
 import type { ApplyConversationArchiveErasureOptions } from './types/ApplyConversationArchiveErasureOptions'
 import type { ConversationRecord } from './types/ConversationRecord'
@@ -64,22 +64,30 @@ export const applyConversationArchiveErasure = async (
   const planned = new Set(
     options.plan.conversations.flatMap((entry) => entry.removedFragmentSha256),
   )
+  const pass = {
+    segmentsDirectory: segments,
+    segmentSha256: present,
+    generation,
+    workers: options.workers,
+    report: options.report,
+  }
   // The values the plan's redactor removes from the planned fragments, which
   // the plan's generation and redactor fingerprint pin: the set the plan was
   // computed with.
-  const redactKnown = createKnownSecretRedactor(
-    redacting
-      ? await collectKnownSecretValues({
-          segmentsDirectory: segments,
-          segmentSha256: present,
-          generation,
-          includes: (entry) => planned.has(entry.fragmentSha256),
-        })
-      : [],
-  )
+  const replacements = redacting
+    ? spreadConversationSegments({
+        ...pass,
+        task: 'replacement',
+        context: {
+          planned,
+          values: (await collectKnownSecretValues({ ...pass, planned })).values,
+        },
+      })
+    : undefined
   const removed = new Set<string>()
   const kept = new Set<string>()
   const replaced = new Map<string, string>()
+  let current = new Map<string, ConversationRecord>()
   const sealed = await sealConversationRecordsAsGeneration({
     root: options.root,
     records: streamConversationErasureSurvivors({
@@ -89,18 +97,29 @@ export const applyConversationArchiveErasure = async (
       removing: planned,
       kept,
       removed,
-      ...(redacting
-        ? {
-            replace: (record: ConversationRecord) =>
-              redactConversationRecord(record, redactKnown),
+      ...(replacements === undefined
+        ? {}
+        : {
+            beforeSegment: async () => {
+              const next = await replacements.next()
+              if (next.done) throw new Error('a segment has no replacements')
+              current = next.value
+            },
+            replace: (_record: ConversationRecord, sha256: string) => {
+              const replacement = current.get(sha256)
+              if (replacement === undefined)
+                throw new Error(`fragment ${sha256} has no replacement`)
+              return replacement
+            },
             replaced,
-          }
-        : {}),
+          }),
     }),
     createdAt: options.createdAt,
-    buckets: options.buckets ?? 32,
+    buckets:
+      options.buckets ?? (await conversationSealBucketCount(segments, present)),
     parentGenerationId: generation.generationId,
-  })
+    report: options.report,
+  }).finally(async () => replacements?.return())
   const unmatched = [...planned].filter((sha256) => !removed.has(sha256))
   const unchanged = [...replaced]
     .filter(([from, to]) => from === to)

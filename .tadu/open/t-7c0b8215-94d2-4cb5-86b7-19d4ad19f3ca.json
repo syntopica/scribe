@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-7c0b8215-94d2-4cb5-86b7-19d4ad19f3ca",
+  "title": "Make redaction erase plan, apply and verify finish in one night",
+  "state": "in_progress",
+  "category": "conversations-export",
+  "type": "perf",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-27",
+  "started": "2026-12-27",
+  "assignees": [
+    "agent:scribe-worker"
+  ],
+  "done_when": [
+    "The full plan on a clone of the real archive completes and matches the old code's output on real segments."
+  ]
+}

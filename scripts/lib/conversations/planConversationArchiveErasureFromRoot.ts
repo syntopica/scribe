@@ -1,31 +1,27 @@
-import { collectKnownSecretValues } from './collectKnownSecretValues'
-import { createKnownSecretRedactor } from './createKnownSecretRedactor'
-import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
-import { noteConversationRedactionTarget } from './noteConversationRedactionTarget'
 import { planConversationArchiveErasure } from './planConversationArchiveErasure'
 import { readConversationArchiveGeneration } from './readConversationArchiveGeneration'
-import type { ConversationFragmentEntry } from './types/ConversationFragmentEntry'
-import type { ConversationFragmentReference } from './types/ConversationFragmentReference'
+import { scanConversationSegmentsForPlan } from './scanConversationSegmentsForPlan'
+import { spreadConversationSegments } from './spreadConversationSegments'
 import type { PlanConversationArchiveErasureFromRootOptions } from './types/PlanConversationArchiveErasureFromRootOptions'
 
 /**
  * Plan an erasure against the archive's current generation, in bounded memory.
  *
- * Segments are streamed one entry at a time and only each entry's conversation id and
- * fragment hash are kept, so the plan costs a few dozen bytes per fragment
- * rather than the corpus. Every segment is read through the generation
- * barrier: a plan computed over a segment from another generation would bind
- * itself to a corpus apply will refuse.
+ * Segments are streamed one entry at a time in worker threads and only each
+ * entry's conversation id and fragment hash are kept, so the plan costs a few
+ * dozen bytes per fragment rather than the corpus. Every segment is read
+ * through the generation barrier: a plan computed over a segment from another
+ * generation would bind itself to a corpus apply will refuse.
  *
  * A redaction plan runs the current redactor over every requested fragment
  * and plans only those it would change: Atrium drops the derived records of
  * every conversation a plan names, so naming a clean one costs a re-synthesis
  * for nothing. Requested conversations with secret text in a field the
  * redactor cannot rewrite are reported into `unredactableConversationIds`.
- * A first pass collects every value the pattern redactor removes from the
- * requested fragments, and a fragment holding a bare copy of one is planned
- * too (`collectKnownSecretValues`).
+ * The first pass runs the patterns once and collects every value they remove;
+ * a second pass plans each fragment they left alone that holds a bare copy of
+ * one (`collectKnownSecretValues` says why the values are never written).
  */
 export const planConversationArchiveErasureFromRoot = async (
   options: PlanConversationArchiveErasureFromRootOptions,
@@ -37,46 +33,31 @@ export const planConversationArchiveErasureFromRoot = async (
   const requestedConversations = new Set(options.removeConversationIds ?? [])
   const requestedFragments = new Set(options.removeFragmentSha256 ?? [])
   const redacting = options.reason === 'redaction'
-  const targets = {
-    redactable: [] as string[],
-    unredactableConversationIds: new Set<string>(),
+  const pass = {
+    segmentsDirectory: segments,
+    segmentSha256: present,
+    generation,
+    workers: options.workers,
+    report: options.report,
   }
-  const matched = new Set<string>()
-  const requested = (entry: ConversationFragmentEntry) =>
-    requestedConversations.has(entry.conversationId) ||
-    requestedFragments.has(entry.fragmentSha256)
-  const redactKnown = createKnownSecretRedactor(
-    redacting
-      ? await collectKnownSecretValues({
-          segmentsDirectory: segments,
-          segmentSha256: present,
-          generation,
-          includes: requested,
-        })
-      : [],
-  )
-  const entries: ConversationFragmentReference[] = []
-  for (const sha256 of present)
-    await forEachConversationArchiveSegmentEntry(
-      { segmentsDirectory: segments, sha256, generation },
-      (entry) => {
-        entries.push({
-          conversationId: entry.conversationId,
-          fragmentSha256: entry.fragmentSha256,
-        })
-        const conversationRequested = requestedConversations.has(
-          entry.conversationId,
-        )
-        if (conversationRequested) matched.add(entry.conversationId)
-        if (redacting && requested(entry))
-          noteConversationRedactionTarget(entry, targets, redactKnown)
-      },
-    )
+  const { entries, matched, redactable, unredactable, ...found } =
+    await scanConversationSegmentsForPlan(pass, {
+      redacting,
+      requestedConversations,
+      requestedFragments,
+    })
+  const { values, clean, rewritten } = found
+  if (values.size > 0 && clean.size > 0)
+    for await (const holding of spreadConversationSegments({
+      ...pass,
+      task: 'planKnown',
+      context: { values, clean, rewritten },
+    }))
+      for (const hash of holding) redactable.add(hash)
   // A segment proves itself only after its last entry, so the caller's sets
   // are filled once every segment has.
   for (const id of matched) options.matchedConversationIds?.add(id)
-  for (const id of targets.unredactableConversationIds)
-    options.unredactableConversationIds?.add(id)
+  for (const id of unredactable) options.unredactableConversationIds?.add(id)
   return planConversationArchiveErasure({
     entries,
     segmentSha256: present,
@@ -84,7 +65,7 @@ export const planConversationArchiveErasureFromRoot = async (
     createdAt: options.createdAt,
     reason: options.reason,
     ...(redacting
-      ? { removeFragmentSha256: targets.redactable }
+      ? { removeFragmentSha256: [...redactable] }
       : {
           removeFragmentSha256: [...requestedFragments],
           removeConversationIds: [...requestedConversations],

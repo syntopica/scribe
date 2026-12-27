@@ -5,8 +5,16 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- `scribe erase plan|apply|verify` spread segments over worker threads
+  (`--workers`, default 4), run the redactor once per text in a redaction plan,
+  and print one progress line per segment on stderr.
+
 ### Fixed
 
+- Applying an erasure no longer fails on a record over 64 MiB, or on an archive
+  too large for 32 segments.
 - `curl -u` with an empty user name, a `curl` command with escaped quotes around
   a `;` or `|`, and unquoted upper-case password variables such as
   `DB_PASSWORD=84629175` are redacted.
