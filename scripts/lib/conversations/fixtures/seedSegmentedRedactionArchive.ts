@@ -29,7 +29,7 @@ export const seedSegmentedRedactionArchive = async (
   })
   fragments.push(
     createConversationFragment({
-      id: ['password', 'made-up-id-value'].join('='),
+      id: ['password', 'made-up-id-value-4f9c'].join('='),
       events: 1,
     }),
   )

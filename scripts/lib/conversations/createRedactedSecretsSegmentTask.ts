@@ -1,16 +1,17 @@
 import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
-import { listRecordRedactedSpans } from './listRecordRedactedSpans'
+import { listRecordRedactedSecrets } from './listRecordRedactedSecrets'
 import type { ConversationArchiveSegmentLocation } from './types/ConversationArchiveSegmentLocation'
 import type { PlannedFragmentsContext } from './types/PlannedFragmentsContext'
 
-/** The text the patterns take out of one segment's planned fragments. */
-export const createRedactedSpansSegmentTask =
+/** The secrets the patterns take out of one segment's planned fragments. */
+export const createRedactedSecretsSegmentTask =
   (context: PlannedFragmentsContext) =>
   async (location: ConversationArchiveSegmentLocation) => {
-    const spans = new Set<string>()
+    const secrets = new Set<string>()
     await forEachConversationArchiveSegmentEntry(location, (entry) => {
       if (!context.planned.has(entry.fragmentSha256)) return
-      for (const span of listRecordRedactedSpans(entry.record)) spans.add(span)
+      for (const secret of listRecordRedactedSecrets(entry.record))
+        secrets.add(secret)
     })
-    return [...spans]
+    return [...secrets]
   }

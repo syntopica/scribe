@@ -10,9 +10,16 @@ release.
 - `scribe erase plan|apply|verify` spread segments over worker threads
   (`--workers`, default 4), run the redactor once per text in a redaction plan,
   and print one progress line per segment on stderr.
+- A redaction chases a removed value into other text only when it is a secret
+  there too: a password or URL password of no ordinary shape, a random token, a
+  short token after a secret label, or a line of key material. Issue keys,
+  paths, versions and dates after a bare `key` label are redacted where they
+  stand and no longer everywhere else. `erase verify` searches for the same
+  values.
 
 ### Fixed
 
+- The name `1Password` after the word "password" is no longer redacted.
 - Applying an erasure no longer fails on a record over 64 MiB, or on an archive
   too large for 32 segments.
 - `curl -u` with an empty user name, a `curl` command with escaped quotes around

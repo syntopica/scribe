@@ -80,7 +80,7 @@ export const applyConversationArchiveErasure = async (
         task: 'replacement',
         context: {
           planned,
-          values: (await collectKnownSecretValues({ ...pass, planned })).values,
+          values: await collectKnownSecretValues({ ...pass, planned }),
         },
       })
     : undefined

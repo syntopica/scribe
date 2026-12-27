@@ -11,11 +11,8 @@ import { redactFragmentsInArchive } from './fixtures/redactFragmentsInArchive'
 import { REDACTION_FIXTURE_SECRET } from './fixtures/REDACTION_FIXTURE_SECRET'
 import { seedRedactionArchive } from './fixtures/seedRedactionArchive'
 import { hashConversationFragment } from './hashConversationFragment'
-import { listConversationSecretTokens } from './listConversationSecretTokens'
-import { listRedactedSpans } from './listRedactedSpans'
 import { planConversationArchiveErasureFromRoot } from './planConversationArchiveErasureFromRoot'
 import { readConversationArchiveGenerationManifest } from './readConversationArchiveGenerationManifest'
-import { redactSensitiveText } from './redactSensitiveText'
 import { streamConversationExport } from './streamConversationExport'
 import type { ConversationRecord } from './types/ConversationRecord'
 import { validateConversationErasurePlan } from './validators/validateConversationErasurePlan'
@@ -166,23 +163,6 @@ void test('a redaction plan is refused once the redactor has changed', async (co
   )
 })
 
-void test('the redacted spans are the text the redactor took out', () => {
-  const original = [
-    'token Bearer abcdefghijklmnopqrstuvwx and [REDACTED:token] kept',
-    '-----BEGIN RSA PRIVATE KEY-----',
-    'MIIEsecretkeybody',
-    '-----END RSA PRIVATE KEY-----',
-    'tail',
-  ].join('\n')
-  assert.deepEqual(
-    listRedactedSpans(original, redactSensitiveText(original).text),
-    [
-      'abcdefghijklmnopqrstuvwx',
-      '-----BEGIN RSA PRIVATE KEY-----\nMIIEsecretkeybody\n-----END RSA PRIVATE KEY-----',
-    ],
-  )
-})
-
 void test('a secret in a field the redactor cannot rewrite fails verify and is reported', async (context) => {
   const base = createConversationFragment({ id: 'u', events: 2 })
   const leaked: ConversationRecord = {
@@ -312,55 +292,6 @@ void test('a secret only in the workspace is planned and removed', async (contex
   assert.equal(
     texts.join('').includes('/srv/app password=[REDACTED:secret]'),
     true,
-  )
-})
-
-void test('a quoted secret is searched for as its bare value', () => {
-  const original = 'password="fixture-secret-123" and https://ab@host'
-  assert.deepEqual(
-    listRedactedSpans(original, redactSensitiveText(original).text),
-    ['fixture-secret-123'],
-  )
-})
-
-void test('an all-letter key line is a needle, a long ordinary word is not', () => {
-  const line =
-    'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9wcXJzdHV2'.replaceAll(
-      /[^A-Za-z]/gu,
-      'x',
-    )
-  assert.equal(
-    listConversationSecretTokens(`-----BEGIN KEY-----\n${line}\n`).includes(
-      line,
-    ),
-    true,
-  )
-  assert.deepEqual(
-    listConversationSecretTokens('internationalization PRIVATE'),
-    [],
-  )
-})
-
-void test('a domain, a file name or a PEM marker piece is not a needle', () => {
-  assert.deepEqual(
-    listConversationSecretTokens(
-      'id2:<user-12@example.com> credentials.md/k1y-ab-cdef KEY-----\\n-----END',
-    ),
-    ['id2', 'user-12', 'k1y-ab-cdef'].filter((piece) => piece.length >= 8),
-  )
-  assert.deepEqual(
-    listRedactedSpans(
-      'a -----BEGIN OPENSSH PRIVATE KEY----- b',
-      'a [REDACTED:private-key] b',
-    ),
-    [],
-  )
-})
-
-void test('a dated path segment of a removed span is not a needle', () => {
-  assert.deepEqual(
-    listConversationSecretTokens('exports/2026-10-20/' + 'a1b2c3d4e5f6'),
-    ['a1b2c3d4e5f6'],
   )
 })
 

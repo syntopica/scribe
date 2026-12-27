@@ -2,5 +2,5 @@
 export interface ConversationRecordPatternRedaction {
   redactions: number
   rewritten: boolean
-  spans: string[]
+  secrets: string[]
 }

@@ -13,7 +13,7 @@ import type { RedactionCheckSegmentResult } from './RedactionCheckSegmentResult'
 export interface ConversationSegmentTasks {
   planScan: { context: PlanScanSegmentContext; result: PlanScanSegmentResult }
   planKnown: { context: PlanKnownSegmentContext; result: string[] }
-  redactedSpans: { context: PlannedFragmentsContext; result: string[] }
+  redactedSecrets: { context: PlannedFragmentsContext; result: string[] }
   replacement: {
     context: PlannedRedactionContext
     result: Map<string, ConversationRecord>

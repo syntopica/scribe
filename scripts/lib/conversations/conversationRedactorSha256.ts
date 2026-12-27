@@ -1,6 +1,7 @@
 import { addKnownSecretValues } from './addKnownSecretValues'
 import { applyRedactionPattern } from './applyRedactionPattern'
 import { applyRedactionRules } from './applyRedactionRules'
+import { characterClassChangeRate } from './characterClassChangeRate'
 import { ASSIGNED_SECRET_KEYS } from './constants/ASSIGNED_SECRET_KEYS'
 import { ASSIGNED_SECRET_PATTERNS } from './constants/ASSIGNED_SECRET_PATTERNS'
 import { ASSIGNED_VALUE_REST_PATTERN } from './constants/ASSIGNED_VALUE_REST_PATTERN'
@@ -25,11 +26,13 @@ import { JOINED_NAME_PATTERN } from './constants/JOINED_NAME_PATTERN'
 import { JUDGED_VALUE_MAX_LENGTH } from './constants/JUDGED_VALUE_MAX_LENGTH'
 import { KEY_MATERIAL_RUN_MIN_LENGTH } from './constants/KEY_MATERIAL_RUN_MIN_LENGTH'
 import { KNOWN_SECRET_MIN_LENGTH } from './constants/KNOWN_SECRET_MIN_LENGTH'
+import { LABEL_TO_VALUE_SOURCE } from './constants/LABEL_TO_VALUE_SOURCE'
 import { LITERAL_ESCAPE_MARK } from './constants/LITERAL_ESCAPE_MARK'
 import { LITERAL_ESCAPE_PATTERN } from './constants/LITERAL_ESCAPE_PATTERN'
 import { NAMED_ASSIGNMENT_PATTERN } from './constants/NAMED_ASSIGNMENT_PATTERN'
 import { NAMED_VALUE_PATTERN } from './constants/NAMED_VALUE_PATTERN'
 import { NON_SECRET_VARIABLE_WORDS } from './constants/NON_SECRET_VARIABLE_WORDS'
+import { PASSWORD_LABEL_END_PATTERN } from './constants/PASSWORD_LABEL_END_PATTERN'
 import { PEM_BODY_PREFIX_MAX_LENGTH } from './constants/PEM_BODY_PREFIX_MAX_LENGTH'
 import { PRIVATE_KEY_BEGIN_PATTERN } from './constants/PRIVATE_KEY_BEGIN_PATTERN'
 import { PRIVATE_KEY_END_PATTERN } from './constants/PRIVATE_KEY_END_PATTERN'
@@ -39,6 +42,8 @@ import { QUOTE_TOKEN_PATTERN } from './constants/QUOTE_TOKEN_PATTERN'
 import { QUOTED_REFERENCE_PATTERN } from './constants/QUOTED_REFERENCE_PATTERN'
 import { REDACTION_PASS_LIMIT } from './constants/REDACTION_PASS_LIMIT'
 import { REFERENCE_VALUE_PATTERN } from './constants/REFERENCE_VALUE_PATTERN'
+import { REMOVED_SPAN_LABEL_LENGTH } from './constants/REMOVED_SPAN_LABEL_LENGTH'
+import { SECRET_LABEL_END_PATTERN } from './constants/SECRET_LABEL_END_PATTERN'
 import { SECRET_VARIABLE_WORD_PATTERN } from './constants/SECRET_VARIABLE_WORD_PATTERN'
 import { SPANISH_CREDENTIAL_NOUN_PATTERN } from './constants/SPANISH_CREDENTIAL_NOUN_PATTERN'
 import { SPANISH_TOKEN_LINKS } from './constants/SPANISH_TOKEN_LINKS'
@@ -46,6 +51,7 @@ import { TOKEN_LEFT_EDGE } from './constants/TOKEN_LEFT_EDGE'
 import { TOKEN_RIGHT_EDGE } from './constants/TOKEN_RIGHT_EDGE'
 import { UNQUOTED_VALUE_CHARACTER } from './constants/UNQUOTED_VALUE_CHARACTER'
 import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
+import { URL_USER_PASSWORD_PATTERN } from './constants/URL_USER_PASSWORD_PATTERN'
 import { VALUE_JOINER_PATTERN } from './constants/VALUE_JOINER_PATTERN'
 import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { VENDOR_TOKEN_PATTERNS } from './constants/VENDOR_TOKEN_PATTERNS'
@@ -68,24 +74,31 @@ import { isKnownSecretCandidate } from './isKnownSecretCandidate'
 import { isNamedSecretLabel } from './isNamedSecretLabel'
 import { isNamedValueSecret } from './isNamedValueSecret'
 import { isNonSecretValue } from './isNonSecretValue'
+import { isOpaqueTokenValue } from './isOpaqueTokenValue'
+import { isOrdinaryValueShape } from './isOrdinaryValueShape'
 import { isPasswordLabel } from './isPasswordLabel'
 import { isPemBodyLine } from './isPemBodyLine'
 import { isPemHeaderLine } from './isPemHeaderLine'
 import { isPrivateKeyMarkerLine } from './isPrivateKeyMarkerLine'
-import { isPrivateKeyMarkerText } from './isPrivateKeyMarkerText'
 import { isPrivateKeyMaterial } from './isPrivateKeyMaterial'
+import { isProductNameValue } from './isProductNameValue'
+import { isRecurringSecretValue } from './isRecurringSecretValue'
 import { isReferenceValueAt } from './isReferenceValueAt'
 import { isSchemeRelativeUrl } from './isSchemeRelativeUrl'
 import { isSecretTableLabel } from './isSecretTableLabel'
 import { isSecretVariableName } from './isSecretVariableName'
+import { isShortTokenValue } from './isShortTokenValue'
 import { isTaxReferenceLabel } from './isTaxReferenceLabel'
 import { isTaxReferenceValue } from './isTaxReferenceValue'
 import { isUpperCaseText } from './isUpperCaseText'
+import { isUuidValue } from './isUuidValue'
 import { isVariableNameValue } from './isVariableNameValue'
 import { leadingKeyMaterialLength } from './leadingKeyMaterialLength'
-import { listConversationSecretTokens } from './listConversationSecretTokens'
-import { listRecordRedactedSpans } from './listRecordRedactedSpans'
-import { listRedactedSpans } from './listRedactedSpans'
+import { listKeyMaterialLines } from './listKeyMaterialLines'
+import { listRecordRedactedSecrets } from './listRecordRedactedSecrets'
+import { listRedactedSecrets } from './listRedactedSecrets'
+import { listRemovedSpans } from './listRemovedSpans'
+import { listRemovedSpanSecrets } from './listRemovedSpanSecrets'
 import { listValueReadings } from './listValueReadings'
 import { looksLikePemBodyLine } from './looksLikePemBodyLine'
 import { matchEndAt } from './matchEndAt'
@@ -118,6 +131,7 @@ import { searchFrom } from './searchFrom'
 import { spanishLabelStart } from './spanishLabelStart'
 import { splitNameWords } from './splitNameWords'
 import { textBefore } from './textBefore'
+import { trimConversationQuotes } from './trimConversationQuotes'
 import { trimTrailing } from './trimTrailing'
 import { unenclosedValueEnd } from './unenclosedValueEnd'
 import { unquotedRedactedValueEnd } from './unquotedRedactedValueEnd'
@@ -180,10 +194,24 @@ export const conversationRedactorSha256 = () =>
       KEY_MATERIAL_RUN_MIN_LENGTH,
       PRIVATE_KEY_MARKER,
       addKnownSecretValues,
-      listRecordRedactedSpans,
-      listRedactedSpans,
-      listConversationSecretTokens,
-      isPrivateKeyMarkerText,
+      listRecordRedactedSecrets,
+      listRedactedSecrets,
+      listRemovedSpans,
+      listRemovedSpanSecrets,
+      listKeyMaterialLines,
+      isRecurringSecretValue,
+      isOpaqueTokenValue,
+      isShortTokenValue,
+      isOrdinaryValueShape,
+      isUuidValue,
+      isProductNameValue,
+      characterClassChangeRate,
+      trimConversationQuotes,
+      LABEL_TO_VALUE_SOURCE,
+      PASSWORD_LABEL_END_PATTERN,
+      SECRET_LABEL_END_PATTERN,
+      URL_USER_PASSWORD_PATTERN,
+      REMOVED_SPAN_LABEL_LENGTH,
       KNOWN_SECRET_MIN_LENGTH,
       VENDOR_TOKEN_PATTERNS,
       INLINE_SECRET_PATTERN,

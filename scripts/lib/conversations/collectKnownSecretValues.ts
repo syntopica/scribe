@@ -1,10 +1,9 @@
-import { isKnownSecretCandidate } from './isKnownSecretCandidate'
 import { spreadConversationSegments } from './spreadConversationSegments'
 import type { CollectKnownSecretValuesOptions } from './types/CollectKnownSecretValuesOptions'
 
 /**
- * Every span the pattern redactor removes from the planned fragments, and the
- * token-shaped ones among them.
+ * Every secret the pattern redactor removes from the planned fragments
+ * (`listRedactedSecrets`).
  *
  * Plan, apply and verify each derive the set from the same generation and the
  * same redactor, both of which the plan pins, so the set itself is never
@@ -13,15 +12,12 @@ import type { CollectKnownSecretValuesOptions } from './types/CollectKnownSecret
 export const collectKnownSecretValues = async (
   options: CollectKnownSecretValuesOptions,
 ) => {
-  const spans = new Set<string>()
+  const values = new Set<string>()
   for await (const found of spreadConversationSegments({
     ...options,
-    task: 'redactedSpans',
+    task: 'redactedSecrets',
     context: { planned: options.planned },
   }))
-    for (const span of found) spans.add(span)
-  return {
-    spans,
-    values: new Set([...spans].filter(isKnownSecretCandidate)),
-  }
+    for (const value of found) values.add(value)
+  return values
 }

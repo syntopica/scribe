@@ -1,5 +1,4 @@
 import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
-import { isKnownSecretCandidate } from './isKnownSecretCandidate'
 import { listUnredactableConversationFields } from './listUnredactableConversationFields'
 import { readConversationRecordPatternRedaction } from './readConversationRecordPatternRedaction'
 import type { ConversationArchiveSegmentLocation } from './types/ConversationArchiveSegmentLocation'
@@ -35,13 +34,13 @@ export const createPlanScanSegmentTask =
       )
         return
       const found = readConversationRecordPatternRedaction(record)
-      result.values.push(...found.spans.filter(isKnownSecretCandidate))
+      result.values.push(...found.secrets)
       if (found.redactions > 0) result.redactable.push(fragmentSha256)
       else {
         result.clean.push(fragmentSha256)
         if (found.rewritten) result.rewritten.push(fragmentSha256)
       }
-      if (listUnredactableConversationFields(entry, found.spans).length > 0)
+      if (listUnredactableConversationFields(entry, found.secrets).length > 0)
         result.unredactable.push(conversationId)
     })
     return result

@@ -9,7 +9,7 @@ import type { ReadConversationRedactionReplacementsOptions } from './types/ReadC
  * from the generation itself rather than taken from apply's report.
  *
  * `replaced` maps each planned fragment found to its replacement's hash (equal
- * when the redactor changes nothing). `spans` is the text the redactor took
+ * when the redactor changes nothing). `secrets` is what the redactor took
  * out, which must appear nowhere in the new generation. `stillRedactable`
  * names replacements the redactor would change again: a redactor that is not
  * idempotent left something matching its own patterns behind.
@@ -29,7 +29,7 @@ export const readConversationRedactionReplacements = async (
     workers: options.workers,
     report: options.report,
   }
-  const { spans, values } = await collectKnownSecretValues({
+  const secrets = await collectKnownSecretValues({
     ...pass,
     planned: options.planned,
   })
@@ -38,10 +38,10 @@ export const readConversationRedactionReplacements = async (
   for await (const found of spreadConversationSegments({
     ...pass,
     task: 'redactionCheck',
-    context: { planned: options.planned, values },
+    context: { planned: options.planned, values: secrets },
   })) {
     for (const [from, to] of found.replaced) replaced.set(from, to)
     for (const hash of found.stillRedactable) stillRedactable.add(hash)
   }
-  return { replaced, spans, stillRedactable }
+  return { replaced, secrets, stillRedactable }
 }

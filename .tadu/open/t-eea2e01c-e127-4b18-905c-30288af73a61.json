@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-eea2e01c-e127-4b18-905c-30288af73a61",
   "title": "Keep ids, names and timestamps out of the known secrets before the archive rewrite",
-  "state": "pending",
+  "state": "in_progress",
   "category": "conversations-export",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-27",
+  "started": "2026-12-27",
+  "assignees": [
+    "agent:atrium-nova"
+  ],
   "related": [
     "t-32922a67-ea3a-4ab4-872a-2d6d35421329"
   ],

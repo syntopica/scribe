@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-8ac28cd1-8f0c-4c35-a584-2a2e0f9b185e",
+  "title": "Stop the capture patterns from redacting issue keys, task ids and package versions under a bare key label",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-27",
+  "discovered_from": "t-eea2e01c-e127-4b18-905c-30288af73a61",
+  "notes": [
+    "Measured on an archive clone on 2026-12-27: values such as PROJ-1234567, a task uuid, name@1.2.3 and words after a Spanish label ending in 'clave:' are replaced where they stand under a bare 'key' or 'clave' label. They are no longer searched for elsewhere."
+  ],
+  "done_when": [
+    "A test shows these values kept under a bare key label while random tokens under it are still redacted, and the count on a clone is recorded."
+  ]
+}

@@ -25,8 +25,8 @@ import type { VerifyConversationArchiveErasureOptions } from './types/VerifyConv
  * A redaction plan is checked against what the current redactor makes of the
  * planned fragments, recomputed from the old generation: the new one is the
  * old minus the fragments it changes plus exactly their replacements, no
- * replacement still matches the redactor's patterns, and no text the redactor
- * took out appears in any string of any fragment of the new generation, ids,
+ * replacement still matches the redactor's patterns, and no secret the
+ * redactor took out appears in any string of any fragment of the new generation, ids,
  * paths and hosts included. A secret in a field the redactor cannot rewrite is
  * named as an unredactable-field problem. A redactor changed
  * since the plan cannot reproduce it, and is a problem.
@@ -91,7 +91,7 @@ export const verifyConversationArchiveErasure = async (
       : await scanConversationGenerationForLeaks({
           root: options.root,
           generationId: options.generationId,
-          needles: redaction.spans,
+          needles: redaction.secrets,
           conversationIds: new Set(options.plan.conversationIds),
           ...settings,
         })
