@@ -17,6 +17,6 @@ export const isOrdinaryValueShape = (value: string) =>
     /:\/\//u,
     /@v?\d+\.\d|^v?\d+\.\d+/u,
     /^(?:[A-Z]{1,3}\d{7,8}[A-Z]?|\d{8}[A-Z])$/u,
-    /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/u,
+    /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:=\d{1,3})?$/u,
     /\$\{|\(\)/u,
   ].some((shape) => shape.test(value))

@@ -1,6 +1,7 @@
 import { JUDGED_VALUE_MAX_LENGTH } from './constants/JUDGED_VALUE_MAX_LENGTH'
 import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { isCredentialValue } from './isCredentialValue'
+import { isIdentifierUnderKey } from './isIdentifierUnderKey'
 import { isPasswordLabel } from './isPasswordLabel'
 import { isUpperCaseText } from './isUpperCaseText'
 import { matchEndAt } from './matchEndAt'
@@ -21,6 +22,7 @@ export const isNamedValueSecret = (
 ) => {
   // A bare Atrium key keeps its own marker, whatever encoding precedes it.
   if (!quoted && redactAtriumKeys(value).redactions > 0) return false
+  if (isIdentifierUnderKey(label, trimTrailing(value, '.,;:'))) return false
   const password = isPasswordLabel(label)
   const isLeftByEnvironmentRule =
     password ||

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8ac28cd1-8f0c-4c35-a584-2a2e0f9b185e",
   "title": "Stop the capture patterns from redacting issue keys, task ids and package versions under a bare key label",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A test shows these values kept under a bare key label while random tokens under it are still redacted, and the count on a clone is recorded."
+  ],
+  "closed": "2026-12-27",
+  "result": "Stop the capture patterns from redacting issue keys, task ids and package versions under a bare key label",
+  "evidence": [
+    "isIdentifierUnderKey.ts: tests keep issue keys, prefixed task ids, package versions and dated records after a bare key label and still redact random tokens and bare UUIDs. pnpm check 590 pass. On 649 changed fragments sampled from a clone, those the patterns change fell from 538 to 473."
   ]
 }

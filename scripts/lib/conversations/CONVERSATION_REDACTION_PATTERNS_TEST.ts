@@ -158,11 +158,31 @@ for (const line of [
   'SESSION_SECRET=' + 'crypto.randomBytes(32).toString(1)',
   'Google API key https:' + '//www.example.com/a/settings/apikey2',
   "key: '" + 'exports/raw/2026-10-20/part_1/' + "manifest.json'",
+  '{"key": "' + 'PROJ-' + '1234567"}',
+  '{"key": "t-' + '0f8fad5b-d9cb-469f-' + 'a165-70867728950e"}',
+  'key: t-' + '0f8fad5b-d9cb-469f-' + 'a165-70867728950e',
+  'key: harness@' + '2.14.0',
+  '{"key":"2026-10-20|' + 'Example Shop|Senior Engineer 2"}',
 ]) {
   void test(`ids, hashes, public keys and prose stay: ${line}`, () => {
     assert.deepEqual(redactSensitiveText(line), { text: line, redactions: 0 })
   })
 }
+
+void test('a secret after a bare key label is still redacted', () => {
+  const token = ['q7Rk2', 'Zp9Wd4', 'Lx8Tn3', 'Vb6'].join('')
+  const uuid = ['0f8fad5b', 'd9cb', '469f', 'a165', '70867728950e'].join('-')
+  for (const line of [
+    `{"key": "${token}"}`,
+    `{"key": "${uuid}"}`,
+    `{"key": "2026-10-20|${token}"}`,
+    `{"api_key": "t-${uuid}"}`,
+    `{"key": "t-${uuid}${token}"}`,
+    `{"key": "${token}@1.2.3"}`,
+    `Merchant key: "t-${uuid}"`,
+  ])
+    assert.ok(redactSensitiveText(line).redactions > 0, line)
+})
 
 void test('re-redacting a record leaves the events without secrets byte for byte', () => {
   const record = createConversationFragment({ id: 'mixed', events: 2 })

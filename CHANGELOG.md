@@ -31,6 +31,11 @@ release.
   password, or two that overlap leave no piece in sight.
 - A redacted `bearer` header keeps its case and spacing. Rewritten as `Bearer`,
   it hid which value had been removed from the search for its other copies.
+- An issue key, a prefixed task id, a package version or a dated record after a
+  bare `key` label is no longer redacted. A random value there, or a bare UUID,
+  still is.
+- A path under `[HOME]/` and a numeric setting such as `RETRY_LIMIT_SECONDS=9`
+  are no longer searched for as secrets in other text.
 - A random password with two slashes is no longer taken for a path, which kept
   its bare copies readable.
 - The name `1Password` after the word "password" is no longer redacted.

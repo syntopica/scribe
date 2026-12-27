@@ -1,6 +1,7 @@
 import { INLINE_SECRET_PATTERN } from './constants/INLINE_SECRET_PATTERN'
 import { hasTokenShape } from './hasTokenShape'
 import { isFilePathValue } from './isFilePathValue'
+import { isIdentifierUnderKey } from './isIdentifierUnderKey'
 import { isInlineSecretLabel } from './isInlineSecretLabel'
 import { isNonSecretValue } from './isNonSecretValue'
 import { isPasswordLabel } from './isPasswordLabel'
@@ -30,6 +31,7 @@ export const redactLabelledInlineSecrets = (input: string): RedactedText =>
       !isSchemeRelativeUrl(value) &&
       !isFilePathValue(value) &&
       isInlineSecretLabel(label) &&
+      !isIdentifierUnderKey(label, value) &&
       !isNonSecretValue(value, {
         quoted: quote !== '',
         password: isPasswordLabel(label),

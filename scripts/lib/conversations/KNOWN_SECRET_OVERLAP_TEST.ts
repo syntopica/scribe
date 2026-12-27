@@ -62,6 +62,8 @@ void test('a random password with slashes is searched for, a path is not', () =>
     assert.ok(chased(parts.join('/')), parts.join('/'))
   for (const path of [
     '~/certs/server1.pem',
+    '[HOME]/Library/logs/run-v2/out/',
+    'RETRY_LIMIT_SECONDS=9',
     '/etc/app9/keys.json',
     './key9.pem',
     '../key9.pem',

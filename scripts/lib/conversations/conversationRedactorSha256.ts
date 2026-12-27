@@ -72,6 +72,7 @@ import { isCodeReferenceValue } from './isCodeReferenceValue'
 import { isCredentialValue } from './isCredentialValue'
 import { isDigitlessPasswordValue } from './isDigitlessPasswordValue'
 import { isFilePathValue } from './isFilePathValue'
+import { isIdentifierUnderKey } from './isIdentifierUnderKey'
 import { isInlineSecretLabel } from './isInlineSecretLabel'
 import { isKnownSecretCandidate } from './isKnownSecretCandidate'
 import { isModelNameValue } from './isModelNameValue'
@@ -210,6 +211,7 @@ export const conversationRedactorSha256 = () =>
       listKeyMaterialLines,
       isRecurringSecretValue,
       isOpaqueTokenValue,
+      isIdentifierUnderKey,
       isTechnicalTermValue,
       isModelNameValue,
       MODEL_FAMILIES,
