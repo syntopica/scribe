@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-32922a67-ea3a-4ab4-872a-2d6d35421329",
   "title": "Keep file paths out of the known secrets before the archive rewrite",
-  "state": "pending",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A path that opens with /, ~/, ./ or ../ and ends in a file extension is not a known secret, and a token with slashes still is."
+  ],
+  "closed": "2026-12-27",
+  "result": "Keep file paths out of the known secrets before the archive rewrite",
+  "evidence": [
+    "Commit bc2eaee on origin/main: isPathShapedValue decides what is a path. KNOWN_SECRET_OVERLAP_TEST.ts proves ~/, /, ./ and ../ paths with an extension are not searched for and random values with two slashes are. Measured on random base64: 16-character values searched for rose from 42 % to 94 %; real repository paths wrongly searched for 0.6 %. pnpm check rc=0, 582 pass."
   ]
 }
