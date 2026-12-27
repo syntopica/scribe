@@ -6,15 +6,16 @@ import { TOKEN_RIGHT_EDGE } from './TOKEN_RIGHT_EDGE'
  * applied before the vendor shapes.
  *
  * The URL one has no left edge, since the scheme stays whatever touches it; its
- * bound keeps a run of `://` linear.
+ * bound keeps a run of `://` linear. What stays, such as `bearer  `, stays as
+ * written: `alignRedactedText` looks for it in the original.
  */
 export const GENERIC_TOKEN_PATTERNS: readonly (readonly [RegExp, string])[] = [
   [
     new RegExp(
-      String.raw`[Bb]${TOKEN_LEFT_EDGE}[Ee][Aa][Rr][Ee][Rr]\s+(?!\[REDACTED:)\S{16,}`,
+      String.raw`([Bb]${TOKEN_LEFT_EDGE}[Ee][Aa][Rr][Ee][Rr]\s+)(?!\[REDACTED:)\S{16,}`,
       'gu',
     ),
-    'Bearer [REDACTED:token]',
+    '$1[REDACTED:token]',
   ],
   [
     new RegExp(

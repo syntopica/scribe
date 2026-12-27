@@ -70,3 +70,16 @@ void test('a random password with slashes is searched for, a path is not', () =>
   ])
     assert.ok(!chased(path), path)
 })
+
+void test('a header keeps its spelling, so a known value beside it goes', () => {
+  const [token, value] = [
+    ['q8Zr2Lm5', 'Tx7Wp3Kd9'],
+    ['vK7q', 'Zp2x'],
+  ].map((parts) => parts.join('')) as [string, string]
+  const known = createKnownSecretRedactor([value])
+  for (const header of ['bearer ', 'BEARER  ', 'Bearer\t', 'Bearer '])
+    assert.equal(
+      redactConversationText(`${header}${token} and ${value}`, known).text,
+      `${header}[REDACTED:token] and [REDACTED:secret]`,
+    )
+})

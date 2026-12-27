@@ -29,6 +29,8 @@ release.
 - A redaction hides everything either the patterns or the known values find in
   the text as it came, so a value a pattern cuts, as at the comma of an unquoted
   password, or two that overlap leave no piece in sight.
+- A redacted `bearer` header keeps its case and spacing. Rewritten as `Bearer`,
+  it hid which value had been removed from the search for its other copies.
 - A random password with two slashes is no longer taken for a path, which kept
   its bare copies readable.
 - The name `1Password` after the word "password" is no longer redacted.
