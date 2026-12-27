@@ -1,25 +1,28 @@
-import { chunkConversationIds } from './chunkConversationIds'
-import { CONVERSATION_STATE_BATCH_SIZE } from './constants/CONVERSATION_STATE_BATCH_SIZE'
+import { CONVERSATION_STATE_TRANSACTION_MS } from './constants/CONVERSATION_STATE_TRANSACTION_MS'
 import type { ConversationArchiveState } from './ConversationArchiveState'
 
 /**
- * Rematerialize many conversations in bounded transactions, handing each
- * result to `each` in the order given.
+ * Rematerialize many conversations in transactions bounded by time, handing
+ * each result to `each` in the order given.
  */
 export const materializeConversations = (
-  state: ConversationArchiveState,
+  state: Pick<ConversationArchiveState, 'materialize' | 'transaction'>,
   conversationIds: Iterable<string>,
   each: (
     conversationId: string,
     materialized: ReturnType<ConversationArchiveState['materialize']>,
   ) => void = () => undefined,
 ) => {
-  for (const ids of chunkConversationIds(
-    conversationIds,
-    CONVERSATION_STATE_BATCH_SIZE,
-  )) {
+  const ids = [...conversationIds]
+  let done = 0
+  while (done < ids.length) {
     state.transaction(() => {
-      for (const id of ids) each(id, state.materialize(id))
+      const until = performance.now() + CONVERSATION_STATE_TRANSACTION_MS
+      for (const id of ids.slice(done)) {
+        each(id, state.materialize(id))
+        done += 1
+        if (performance.now() >= until) return
+      }
     })
   }
 }

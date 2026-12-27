@@ -29,6 +29,9 @@ export class ConversationArchiveState {
   constructor(path: string) {
     this.#database = new DatabaseSync(path)
     chmodSync(path, 0o600)
+    // A capture and another Mac's sync can use this file at once, and SQLite
+    // fails at the first lock by default. A batch is written within seconds.
+    this.#database.exec('PRAGMA busy_timeout = 300000')
     this.#database.exec(`
       CREATE TABLE IF NOT EXISTS meta(
         key TEXT PRIMARY KEY,
