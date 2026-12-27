@@ -18,6 +18,7 @@ import { CREDENTIAL_WORD_PATTERN } from './constants/CREDENTIAL_WORD_PATTERN'
 import { CURL_COMMAND_PATTERN } from './constants/CURL_COMMAND_PATTERN'
 import { CURL_PASSWORD_PATTERN } from './constants/CURL_PASSWORD_PATTERN'
 import { CURL_USER_PATTERN } from './constants/CURL_USER_PATTERN'
+import { DATABASE_CLIENT_COMMAND_PATTERN } from './constants/DATABASE_CLIENT_COMMAND_PATTERN'
 import { DATABASE_CLIENT_PASSWORD_PATTERN } from './constants/DATABASE_CLIENT_PASSWORD_PATTERN'
 import { ENVIRONMENT_ASSIGNMENT_PATTERN } from './constants/ENVIRONMENT_ASSIGNMENT_PATTERN'
 import { ESCAPED_PRIVATE_KEY_PATTERN } from './constants/ESCAPED_PRIVATE_KEY_PATTERN'
@@ -50,6 +51,7 @@ import { REMOVED_SPAN_LABEL_LENGTH } from './constants/REMOVED_SPAN_LABEL_LENGTH
 import { SECRET_VARIABLE_WORD_PATTERN } from './constants/SECRET_VARIABLE_WORD_PATTERN'
 import { SPANISH_CREDENTIAL_NOUN_PATTERN } from './constants/SPANISH_CREDENTIAL_NOUN_PATTERN'
 import { SPANISH_TOKEN_LINKS } from './constants/SPANISH_TOKEN_LINKS'
+import { SSHPASS_PASSWORD_PATTERN } from './constants/SSHPASS_PASSWORD_PATTERN'
 import { TOKEN_LEFT_EDGE } from './constants/TOKEN_LEFT_EDGE'
 import { TOKEN_RIGHT_EDGE } from './constants/TOKEN_RIGHT_EDGE'
 import { UNQUOTED_VALUE_CHARACTER } from './constants/UNQUOTED_VALUE_CHARACTER'
@@ -126,6 +128,7 @@ import { redactCredentialFlags } from './redactCredentialFlags'
 import { redactCurlCommandPasswords } from './redactCurlCommandPasswords'
 import { redactCurlUserPasswords } from './redactCurlUserPasswords'
 import { redactDatabaseClientPasswords } from './redactDatabaseClientPasswords'
+import { redactDatabaseCommandPasswords } from './redactDatabaseCommandPasswords'
 import { redactedValueEnd } from './redactedValueEnd'
 import { redactEnvironmentSecretAssignments } from './redactEnvironmentSecretAssignments'
 import { redactEscapedPrivateKeyLine } from './redactEscapedPrivateKeyLine'
@@ -254,7 +257,9 @@ export const conversationRedactorSha256 = () =>
       CREDENTIAL_FLAG_PATTERN,
       CREDENTIAL_WORD_PATTERN,
       CURL_COMMAND_PATTERN,
+      DATABASE_CLIENT_COMMAND_PATTERN,
       DATABASE_CLIENT_PASSWORD_PATTERN,
+      SSHPASS_PASSWORD_PATTERN,
       CURL_PASSWORD_PATTERN,
       CURL_USER_PATTERN,
       GENERIC_TOKEN_PATTERNS,
@@ -295,6 +300,7 @@ export const conversationRedactorSha256 = () =>
       redactCurlCommandPasswords,
       redactCurlUserPasswords,
       redactDatabaseClientPasswords,
+      redactDatabaseCommandPasswords,
       isDatabaseClientPassword,
       redactMatchedValues,
       redactNamedSecrets,

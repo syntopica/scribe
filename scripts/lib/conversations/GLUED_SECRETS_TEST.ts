@@ -43,9 +43,12 @@ for (const [head, tail] of [
   [String.raw`{"command":"mysql -uroot -p\"`, String.raw`\" shop"}`],
   [String.raw`echo\nmysql -uroot -p`, String.raw`\necho`],
   ['sshpass -p ', ' ssh host'],
+  ['sshpass -v -p ', ' ssh -p 2222 host'],
+  ['sshpass -P prompt -vp ', ' ssh host'],
+  ['mysql -uroot -e "select 1; select 2" -p', ' shop'],
 ] as const)
   void test(`a password goes after ${JSON.stringify(head)}`, () => {
-    for (const secret of [SECRET, 'local' + '_password']) {
+    for (const secret of [SECRET, 'local' + '_password', '20261' + '227']) {
       const { text } = redactSensitiveText(head + secret + tail)
       assert.equal(text, `${head}[REDACTED:secret]${tail}`)
       assert.equal(redactSensitiveText(text).text, text)
@@ -60,7 +63,14 @@ for (const text of [
   'docker run --name mysql -p127.0.0.1:3306:3306 image',
   'mysql is up; mkdir -pvvvvvvvvvv',
   'the mysql-pod logs',
+  'sshpass -e ssh -p 2222 host',
 ])
   void test(`no password: ${text}`, () => {
     assert.equal(redactSensitiveText(text).text, text)
   })
+
+void test('a long run of backslashes takes linear time', () => {
+  const started = performance.now()
+  redactSensitiveText(`mysql ${'\\'.repeat(200_000)}`)
+  assert.ok(performance.now() - started < 3000)
+})
