@@ -1,118 +1,259 @@
-# Conversation transport runbook
+# Conversation transport
 
-The transport reads local agent history, emits a security-filtered canonical
-archive, and verifies or merges received archives. It never modifies provider
-state.
+Use this walkthrough to combine the sample Claude Code and Codex conversations
+that ship with Scribe. Start in the repository root after
+[installation](../../README.md#install). Run the blocks in order in the same
+shell. The archive examples write to a new temporary directory. The last section
+is for maintainers who need to update the test files.
 
 ## Inventory
 
 ```bash
-pnpm run conversations:doctor -- --json
+work=$(mktemp -d)
+home=fixtures/archive-contract/v2/home
+pnpm run scribe --help
+pnpm run scribe doctor --home "$home" --source claude-code,codex
 ```
 
-Use repeatable `--source` flags, or a comma-separated value, to narrow the scan:
+The help lists the commands. Put `--help` before any command name. After a
+command name, it can start real work. The inventory prints the files it found.
 
-```bash
-pnpm run conversations:doctor -- --source claude-code,codex --json
+```text
+Conversation source inventory
+  claude-code  available   1 files, 0 databases
+  codex        available   1 files, 0 databases
 ```
 
-An unavailable optional source is reported with zero artifacts and does not fail
-the command.
+For your own data, set `home` to the absolute path of the home directory that
+holds the client folders. Keep the output directory outside those folders and
+outside version control. Check the inventory first. You can repeat `--source` or
+separate IDs with commas. Add `--json` for machine-readable output.
+
+An unavailable source reports zero files and does not fail the inventory.
+Discovery skips symbolic links it encounters and directories it cannot read. It
+stops after 50,000 matching files per root. `available` means Scribe found a
+candidate file. The file may contain only editor settings.
 
 ## Export
 
-Choose an output path outside the repository. The parent directory is created
-with private permissions, and the completed file is mode `0600`.
-
 ```bash
-pnpm run conversations:export -- --source pi --output /tmp/scribe-pi.jsonl
+pnpm run scribe export --home "$home" --source claude-code,codex --output "$work/export.jsonl"
 ```
 
-The command fails without writing an export if any discovered artifact cannot be
-read or parsed. Its JSON report includes the record count, redaction count,
-per-source inventory, and manifest hash. It refuses to replace an existing
-output unless `--force` is explicit.
+```text
+{
+  "ok": true,
+  "complete": true,
+  ...
+  "records": 2,
+  "redactions": 0,
+  ...
+}
+```
 
-Large Cursor databases are streamed through Node's built-in read-only SQLite
-driver. Every source file or SQLite value is capped at 64 MiB, and the completed
-export is written only after every artifact has passed parsing and redaction.
-Export, import, and render stage records in a private temporary SQLite database,
-so multi-gigabyte archives do not need to fit in the Node heap. Temporary
-staging is removed on both success and failure.
+The report also gives the output path, per-source counts and the SHA-256 hash of
+the payload. A zero redaction count means no matches. Check the text yourself.
+The export can include code, tool output, relative paths and a machine label.
+
+Scribe creates missing parent directories with mode `0700` and writes the file
+with mode `0600`. It refuses an existing output unless you pass `--force`. If a
+discovered file fails to parse or read, the default export fails without
+publishing the file. The recovery option `--allow-partial` records skips in the
+manifest and sets `complete` to false. Even a complete export can have zero
+records if discovery found no files.
+
+Scribe opens client SQLite databases read-only. It streams large Cursor
+databases and JSONL files over 64 MiB. The 64 MiB limit applies to individual
+JSONL lines, whole JSON and Tauri files, and values read by the Cursor adapters.
+Export, import and render stage records in temporary SQLite databases and clean
+them up on success or failure.
+
+### What the redactor matches
+
+Scribe applies
+[these rules](../../scripts/lib/conversations/applyRedactionRules.ts) to
+extracted event text before it builds a title from the first user message. The
+credential rules do not scan every metadata field. A workspace, a source ID used
+as a fallback title or a file name can contain sensitive text.
+
+- The key rules recognize PEM private key blocks, including some inline,
+  escaped, truncated and Base64 forms, and age secret keys.
+- Name-based rules look for passwords, tokens, secrets and keys in labels,
+  assignments, environment variables and long options. They use the surrounding
+  text to skip likely references and file paths. A value pasted without its
+  label may survive.
+- The
+  [generic patterns](../../scripts/lib/conversations/constants/GENERIC_TOKEN_PATTERNS.ts)
+  cover Bearer values of at least 16 non-space characters, AWS access key IDs,
+  GitHub, Slack and `sk-` tokens and URL credentials. Separate rules handle
+  Basic authorization, Atrium keys and password arguments in curl, MySQL,
+  MariaDB, mycli and sshpass commands.
+- The
+  [provider patterns](../../scripts/lib/conversations/constants/VENDOR_TOKEN_PATTERNS.ts)
+  include JWTs, webhook signing secrets, Slack webhook paths and specific
+  formats from Airtable, Cloudflare, DigitalOcean, Discord, Dropbox, Firecrawl,
+  GitHub, GitLab, Google, Hugging Face, Linear, npm, Perplexity, Postman, PyPI,
+  Resend, SendGrid, Shopify, Sourcegraph, Stripe, Supabase and Telegram.
+
+These checks depend on spelling, length and surrounding characters. A match can
+hide harmless text. A missed value can stay in the archive, its backups and any
+Markdown you render.
 
 ## Verify and import
 
-Imports are dry-runs unless `--apply` is explicit:
+Preview the merge first. Import checks both files if the destination already
+exists. It rejects a hash or record count mismatch, an invalid record, an unsafe
+source path or an unsupported schema.
 
 ```bash
-pnpm run conversations:import -- --input /tmp/scribe-pi.jsonl --archive /tmp/scribe-archive.jsonl
+pnpm run scribe import --input "$work/export.jsonl" --archive "$work/archive.jsonl"
 ```
 
-Apply only after reviewing `added`, `updated`, `duplicates`, and `errors`:
+```text
+{
+  "ok": true,
+  "applied": false,
+  "added": 2,
+  "duplicates": 0,
+  "updated": 0,
+  "total": 2,
+  ...
+}
+```
+
+Review the counts and `errors`. Apply the merge to create the sample archive.
 
 ```bash
-pnpm run conversations:import -- --input /tmp/scribe-pi.jsonl --archive /tmp/scribe-archive.jsonl --apply
+pnpm run scribe import --input "$work/export.jsonl" --archive "$work/archive.jsonl" --apply
 ```
 
-If the archive exists, apply creates a timestamped mode-0600 backup beside it. A
-hash mismatch, invalid record, unsafe provenance path, or unsupported schema
-makes the import fail closed.
+The sample reports `"applied": true` and `"total": 2`. Import merges overlapping
+conversations and carries forward any skips listed in either manifest. It does
+not scan imported text for credentials again.
 
-`--backup-dir <directory>` writes the backup there instead, creating the
-directory if it is missing, and prunes older backups in that directory only
-(files named `<archive>.backup-<stamp>`; anything else is left alone). Use it to
-keep the multi-gigabyte copy out of a synced or backed-up tree; the copy also
-works across volumes. Unset, the backup stays beside the archive.
+**An applied import can delete older backups.** Before replacing an existing
+archive, Scribe creates a timestamped backup with mode `0600`. After replacement
+it removes older files that match the same archive's automatic backup name and
+timestamp format. This also happens on a duplicate import. Keep any long-term
+copies under different names or in a separate directory.
 
-## Render
+Backups default to the archive's directory. Set `--backup-dir` to put them
+elsewhere, even on another volume. Scribe creates the directory if needed and
+prunes only there. Avoid sharing one backup directory between archives with
+identical file names.
 
-Rendering is a dry-run by default and writes one private Markdown file per
-conversation only with `--apply`:
+## Render Markdown
+
+Preview the file count, then write one private Markdown file per conversation.
+Use a fresh directory. An existing file with the same conversation ID can be
+replaced.
 
 ```bash
-pnpm run conversations:render -- --input /tmp/scribe-archive.jsonl --output-dir /tmp/scribe-corpus
-pnpm run conversations:render -- --input /tmp/scribe-archive.jsonl --output-dir /tmp/scribe-corpus --apply
+pnpm run scribe render --input "$work/archive.jsonl" --output-dir "$work/notes"
+pnpm run scribe render --input "$work/archive.jsonl" --output-dir "$work/notes" --apply
 ```
 
-Atrium does not need the rendered corpus: it ingests the canonical archive
-directly (`atrium ingest <archive>`).
+Both commands report `"files": 2`. Only the second writes the files. You can
+open them in any text editor. [Atrium](https://github.com/syntopica/atrium)
+reads the JSONL archive directly.
 
-## Recovery drill
+## Rehearse v2 recovery
 
-Rehearse recovery on a disposable copy of a segment archive, never on the live
-one:
+Use only the disposable archive from this walkthrough. Migration reads the
+single-file archive, writes a new segment store and verifies it. The drill
+changes the store you give it. Never point it at a live store.
 
 ```bash
-pnpm run scribe recovery-drill --root /tmp/drill/copy --work /tmp/drill/work \
-  --exercise-erasure --exercise-stale-peer --migration-frozen
+pnpm run scribe migrate-segments --archive "$work/archive.jsonl" --root "$work/segments"
+pnpm run scribe recovery-drill --root "$work/segments" --work "$work/drill" --exercise-erasure --exercise-stale-peer
 ```
 
-It records the `verify-segments` digests, deletes and rebuilds the state in
-`--work`, injects and erases a synthetic marker conversation, shows a peer on
-the old generation refused and then reseeded, and activates the original
-generation again with every digest restored. The JSON report names each step
-with its digests; the exit is 0 only when every step passed.
+The migration report for the sample includes these counts.
 
-The guard has no override: `--root` and `--work` are required, and the drill
-refuses either one inside or containing `$SYNTOPICA_DATA` (when set),
-`$HOME/p/wiki` (always), `$HOME/p/wiki/conversations` or
-`$HOME/.local/share/rocket-agents`; an unset or empty `HOME`; either one inside
-the other; any symbolic link under the root, so the copy must be a real copy
-(`cp -R`, not a tree of links); a non-empty `--work`; and a root with no active
-generation.
+```text
+    "conversations": 2,
+    "events": 8,
+    "conflicts": 0,
+    "problems": [],
+```
 
-The drill writes only inside `--root` and `--work`: the root gains the drill's
-generations, its lock and reference, and transient `.seal-*` scratch, so discard
-the copy afterwards; the state, the verifier's scratch state, the peer, the
-exports and the erasure plan stay in `--work`. Like every writer it exits 75
-while the migration freeze sentinel exists, unless `--migration-frozen` is
-passed.
+The drill records the baseline digests, deletes and rebuilds temporary state,
+injects and erases a synthetic conversation, and checks that a peer on the old
+generation must receive the new generation before it can rejoin. It activates
+the original generation again and compares the digests. The JSON report lists
+each step. Exit 0 means every step passed.
+
+The drill requires a nonempty `HOME`, an active generation under `--root` and an
+empty or absent `--work` directory. Neither directory may contain the other or
+overlap a
+[protected data location](../../scripts/lib/conversations/recoveryDrillProtectedPaths.ts),
+including `SYNTOPICA_DATA` when set. The root must be a real copy without
+symbolic links. You cannot override these checks.
+
+The drill writes generations, a lock, a reference and temporary sealing files
+under the root. State, the peer, exports and the erasure plan stay under the
+work directory. You can discard the temporary directory after reviewing the
+results. A migration freeze stops the drill with exit 75 unless you explicitly
+pass `--migration-frozen` for a rehearsal during the freeze.
 
 ## Exchange between machines
 
-Copy the canonical export with the existing authenticated SSH/rsync channel, run
-a dry import on the receiver, and then apply it. Do not copy provider databases,
-cookies, tokens, or index files. Host aliases and scheduling remain private
-configuration in `dotfiles`. The complete ownership and prohibited-duplication
-rules are documented in
-[`../architecture/conversation-ownership.md`](../architecture/conversation-ownership.md).
+Transfer only a reviewed export over an authenticated channel such as SSH.
+Preview the import on the receiving machine before applying it. Leave client
+databases, cookies, tokens and indexes on the original machine. Configure
+transfers and schedules separately from Scribe. See
+[conversation ownership](../architecture/conversation-ownership.md).
+
+## Compatibility
+
+Capture moved from [syntopica/agents](https://github.com/syntopica/agents) on
+2026-10-11. The `conversations:<command>` package scripts remain aliases for the
+corresponding Scribe commands. The `import`, `rewrite` and `render` commands
+preview changes unless you pass `--apply`. The `export`, `capture` and
+`migrate-segments` commands write when run.
+
+These names stay in use through the transition to the segment store.
+
+| Name                                             | Purpose                                                                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rocket-agents-conversation-export`              | Manifest kind for the single-file export                                                                                                             |
+| `ROCKET_AGENTS_HOST`                             | Override the machine label. The default is the short hostname in lowercase.                                                                          |
+| `ROCKET_AGENTS_ARCHIVE_LOCK_WAIT_MS`             | How long to wait for the archive write lock, in milliseconds                                                                                         |
+| `CLAUDE_SECONDARY_DESKTOP_DIR`                   | Second Claude Desktop profile folder under macOS Application Support                                                                                 |
+| `$HOME/.local/state/rocket-agents/conversations` | Default state directory. The disposable index respects `XDG_STATE_HOME`. The freeze marker uses `ROCKET_AGENTS_CONVERSATION_STATE` instead when set. |
+| `<archive>.write-lock`                           | Lock for archive writers                                                                                                                             |
+
+The single-file archive is called v1 even when its records say
+`schemaVersion: 2`. The record schema and the storage layout have separate
+versions. The
+[stage 3 plan](../plans/2026-10-11-segment-archive-v2-stage-3.md#contracts-with-atrium)
+describes the fields shared with Atrium.
+
+The [contract fixtures](../../fixtures/archive-contract/v2/) include a sample
+home and four files. The
+[fixture tests](../../scripts/lib/conversations/ARCHIVE_CONTRACT_FIXTURE_TEST.ts)
+catch changes to what Scribe writes. Atrium keeps copies in its tests.
+
+| File                               | Purpose                                                      |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `export.jsonl`                     | Both conversations from the sample home                      |
+| `pending-slice.jsonl`              | The subset Atrium ingests with `--partial`                   |
+| `erasure-plan.json`                | Applied plan for Atrium's `erase` command with `--plan`      |
+| `materialized-after-erasure.jsonl` | Full export after activating the generation with the erasure |
+
+For a named `tool_use` block, the line `tool: <Name>` uses the block's `name`.
+It stands alone or follows the assistant's introduction on a new line. Atrium
+matches `tool: [A-Za-z0-9_.:-]+` at a line ending to remove calls. The
+[tool line test](../../scripts/lib/conversations/CONVERSATION_TOOL_CALL_LINE_TEST.ts)
+pins that wording.
+
+Only regenerate the fixtures for an intentional format change. This command
+rewrites the four files in the checkout.
+
+```bash
+pnpm contract:fixture
+```
+
+Copy the changed files into Atrium's tests as part of the same format change.
+Scribe's `check` package script runs the type checker, formatter check, linter
+and tests.

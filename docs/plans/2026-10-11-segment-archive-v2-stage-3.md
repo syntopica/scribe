@@ -1,10 +1,13 @@
 # Segment archive v2, stage 3: cross-repository plan
 
-Status: planned 2026-10-11. Landed in scribe: the erasure apply/verify slice
-(`636c946`), and the Atrium contract (erasure plan, inventory, pending slice)
-with its commands (see "Contracts with Atrium"). Everything not ticked below is
-open. Data location decided 2026-10-11 (owner, relayed by the coordinator); see
-workstream 4.
+This plan dates from 2026-10-11. Scribe implements segment capture, migration,
+verification, receipt of staged segments, erasure, exports and recovery drills.
+Commit `636c946` covers erasure apply and verify. Workstream 4 records the data
+location decision of 2026-10-11. The
+[walkthrough](../runbooks/conversation-transport.md#rehearse-v2-recovery) uses a
+disposable archive. The rehearsal below leaves full-scale recovery, Atrium index
+parity and cross-machine verification open. The checklist records the work on
+stage 3 and does not certify a live migration.
 
 Stage 3 completes what stage 2 left out: erasure, transport between
 installations, handing the pending slice to Atrium, and the writer freeze. It
@@ -222,30 +225,27 @@ Each workstream starts only when the one before it passes its verification.
 
 - [x] `sync-conversations <route> inventory|dry|sync|seed-generation` over
       segments: rsync only the names missing on the other side into a staging
-      directory, then call `scribe segments-receive`. The v1 path stays the
+      directory, then call `scribe segments-receive`. The plan keeps v1 as the
       default until cutover. (dotfiles `cd71ade`, 2026-10-18: off unless the
       host's `segment-mode` switch file exists; staging is per generation and
       other generations' leftovers are reported as `staleStaging`, never
       received; `--migration-frozen` passes the freeze in segment mode only.)
-- [x] Both routes to the same laptop must report one installation; tests cover
-      both aliases. (`cd71ade`: identity is host plus physical segment root.)
+- [x] Multiple routes to the same installation must report it only once. Tests
+      cover two aliases. (`cd71ade`: identity is host plus physical segment
+      root.)
 
 ### Verification
 
-```bash
-cd "$HOME/p/scribe" && pnpm run check
-cd "$HOME/p/scribe" && npx tsx --test \
-  scripts/lib/conversations/CONVERSATION_ARCHIVE_ERASURE_TEST.ts \
-  scripts/lib/conversations/CONVERSATION_ARCHIVE_ERASURE_APPLY_TEST.ts \
-  scripts/lib/conversations/CONVERSATION_SEGMENT_PUBLICATION_TEST.ts
-```
+Run the Scribe project checks from its repository root. The focused tests are
+`CONVERSATION_ARCHIVE_ERASURE_TEST.ts`,
+`CONVERSATION_ARCHIVE_ERASURE_APPLY_TEST.ts` and
+`CONVERSATION_SEGMENT_PUBLICATION_TEST.ts` under `scripts/lib/conversations/`.
 
-Once the transport lands, a test that builds four isolated installations in
-temporary homes must show: interrupted transfer resumes; a stale peer on the old
-generation is refused and converges only through `seed-generation`; an immediate
-dry run after sync reports zero missing segments and identical generation id,
-segment-set, conversation-id, event-set and materialized-state digests on all
-four.
+A transport test that builds four isolated installations in temporary homes must
+show: interrupted transfer resumes; a stale peer on the old generation is
+refused and converges only through `seed-generation`; an immediate dry run after
+sync reports zero missing segments and identical generation id, segment-set,
+conversation-id, event-set and materialized-state digests on all four.
 
 ## Workstream 2: Atrium partial ingest
 
@@ -300,13 +300,8 @@ every other line as a conversation (`atrium/ingest/read_archive.py`).
 
 ### Verification
 
-```bash
-cd "$HOME/p/atrium" && \
-uv run ruff check . && \
-uv run ruff format --check . && \
-uv run pytest tests/ -q
-cd "$HOME/p/scribe" && pnpm run check
-```
+Run the Ruff lint and format checks and the pytest suite in Atrium. Run the
+project checks in Scribe.
 
 ## Workstream 3: dotfiles freeze support
 
@@ -347,15 +342,15 @@ sentinel would be a way around the freeze. As in the wrapper's
 set the variable to a scratch directory; `pnpm run conversations:test` points it
 at a path that never exists.
 
-What refuses: `capture`, `export` (the v1 provider capture the live refresh runs
-today), `import --apply`, `rewrite --apply`, `migrate-segments`,
-`segments-receive`, `segments-seed-generation`, `erase apply` and
-`erase activate`. Each checks before any work and again once the archive write
-lock is held (`withArchiveWriteLock`), so a freeze that lands while a writer
-waits wins. `migrate-segments` and `capture --init` select their generation
-under that lock, and v1 `export`, which takes no lock, checks again just before
-its rename. Refusal is exit 75 (EX_TEMPFAIL) with one stderr line starting
-`frozen:`, distinct from usage (2) and failure (1). Readers (`verify-segments`,
+What refuses: `capture`, `export` (v1 provider capture), `import --apply`,
+`rewrite --apply`, `migrate-segments`, `segments-receive`,
+`segments-seed-generation`, `erase apply` and `erase activate`. Each checks
+before any work and again once the archive write lock is held
+(`withArchiveWriteLock`), so a freeze that lands while a writer waits wins.
+`migrate-segments` and `capture --init` select their generation under that lock,
+and v1 `export`, which takes no lock, checks again just before its rename.
+Refusal is exit 75 (EX_TEMPFAIL) with one stderr line starting `frozen:`,
+distinct from usage (2) and failure (1). Readers (`verify-segments`,
 `segments-inventory`, `export-pending`, `export-materialized`, `erase plan`,
 `erase verify`, dry-run `import` and `rewrite`) still run.
 
@@ -367,14 +362,11 @@ inside the freeze.
 
 ### Verification
 
-```bash
-cd "$HOME/p/dotfiles" && ./scripts/check
-cd "$HOME/p/scribe" && pnpm run check
-```
+Run the checks for the scheduling scripts and Scribe in their respective
+repositories.
 
-Plus an isolated-home test that creates the sentinel, runs every trigger, and
-shows each one exiting 0 without writing; and one that removes it and shows them
-running again.
+In an isolated home, create the sentinel and check that every trigger exits 0
+without writing. Remove it and check that the triggers run again.
 
 ## Workstream 4: data location and rollback drill
 
@@ -420,10 +412,10 @@ Until a separate purge decision, rollback is cheap and has two levels:
       `stale-peer`, `rollback` in one JSON report; exit 0 only when all pass.
       The target is injected as a sealed child generation, so the original
       generation is never written and rollback equals the baseline exactly.
-      Refuses, with no override, a root or work directory overlapping
-      `$SYNTOPICA_DATA`, `$HOME/p/wiki/conversations` or
-      `$HOME/.local/share/rocket-agents`, and work and root inside each other;
-      takes `--migration-frozen` because it is rehearsed inside the freeze.
+      Neither directory may overlap a
+      [protected data location](../../scripts/lib/conversations/recoveryDrillProtectedPaths.ts)
+      or contain the other. The drill accepts `--migration-frozen` for
+      rehearsals during a freeze.
 - [ ] Rebuild a test Atrium index from `export-materialized` and compare raw
       records, both FTS lanes, synthesis records and vector identities against
       the live index's inventory.
@@ -465,13 +457,5 @@ of these hold:
 - every holder is reachable and passes the free-space rule;
 - the data location above (decided 2026-10-11) is what every holder uses.
 
-```bash
-cd "$HOME/p/scribe" && pnpm run check
-cd "$HOME/p/atrium" && uv run pytest tests/ -q
-cd "$HOME/p/dotfiles" && ./scripts/check
-```
-
-The commands the drill and gate name (`scribe erase`, `segments-receive`,
-`recovery-drill`, `conversation-writers`, the segment modes of
-`sync-conversations`) do not exist yet; they are the acceptance interfaces of
-the steps above.
+Run the Scribe project checks, the Atrium test suite and the checks for the
+scheduling scripts in their respective repositories.
