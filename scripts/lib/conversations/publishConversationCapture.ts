@@ -136,10 +136,11 @@ export const publishConversationCapture = async (options: {
       onArtifact: async ({ key, fingerprint, records }) => {
         const hashes: string[] = []
         for (const captured of records.map(upgradeConversationRecord)) {
-          // A flush drops the reduced record of what it published until the end.
+          // Publishing drops a reduced record, here until the end of the pass and
+          // in another process at any time; its fragments still tell.
           const archived =
             state.conversation(captured.id) ??
-            (touched.has(captured.id)
+            (state.hasConversationFragments(captured.id)
               ? state.materialize(captured.id).record
               : undefined)
           const record = keepArchivedRedactions(captured, archived)

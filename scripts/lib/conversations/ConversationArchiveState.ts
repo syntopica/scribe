@@ -185,6 +185,15 @@ export class ConversationArchiveState {
     return [...touched].toSorted((left, right) => left.localeCompare(right))
   }
 
+  /** Whether anything is stored of a conversation, reduced or not. */
+  hasConversationFragments(conversationId: string) {
+    return (
+      this.#database
+        .prepare('SELECT 1 FROM fragments WHERE conversation_id = ? LIMIT 1')
+        .get(conversationId) !== undefined
+    )
+  }
+
   /** One copy at a time: a growing conversation's set does not fit in memory. */
   *fragments(conversationId: string) {
     const statement = this.#database.prepare(
