@@ -85,3 +85,12 @@ void test('a header keeps its spelling, so a known value beside it goes', () => 
       `${header}[REDACTED:token] and [REDACTED:secret]`,
     )
 })
+
+void test('a known value glued to a status word goes, inside a word it stays', () => {
+  const value = ['Rt9w', 'Lm4s', 'Hd3n'].join('')
+  const known = createKnownSecretRedactor([value])
+  for (const before of ['set', '( set', String.raw`x\nset`, 'is present'])
+    assert.equal(known(before + value).text, `${before}[REDACTED:secret]`)
+  for (const before of ['reset', 'offset', 'book'])
+    assert.equal(known(before + value).redactions, 0)
+})

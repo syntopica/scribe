@@ -7,7 +7,7 @@ import { isAlphanumericCharacter } from './isAlphanumericCharacter'
  * An edge that is a letter or digit must meet a non-alphanumeric neighbour or
  * the end of the text: eight characters of a removed key found inside an
  * unrelated hash are a coincidence, not a copy. An edge that is punctuation is
- * a boundary already, and so is an escape, a colour code or a short option
+ * a boundary already, and so is an escape, a colour code, a status word or a short option
  * before the value (`GLUED_LEFT_EDGE_PATTERN`).
  */
 export const isBoundedOccurrence = (
@@ -20,7 +20,7 @@ export const isBoundedOccurrence = (
     start === 0 ||
     !isAlphanumericCharacter(text.charAt(start)) ||
     !isAlphanumericCharacter(text.charAt(start - 1)) ||
-    GLUED_LEFT_EDGE_PATTERN.test(text.slice(Math.max(0, start - 6), start))
+    GLUED_LEFT_EDGE_PATTERN.test(text.slice(Math.max(0, start - 10), start))
   const closes =
     end === text.length ||
     !isAlphanumericCharacter(text.charAt(end - 1)) ||

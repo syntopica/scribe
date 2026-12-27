@@ -12,4 +12,9 @@ export const REDACTION_LEFT_EDGES: readonly string[] = [
   '\u001b[32m',
   '\\x1b[1;32m',
   '_',
+  'set',
+  'token in new shell: set',
+  'line\\nset',
+  '(present',
+  'url&4s',
 ]
