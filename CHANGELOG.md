@@ -26,6 +26,10 @@ release.
 
 ### Fixed
 
+- A redaction replaces a known value whole where a pattern stops inside it, as
+  at the comma of an unquoted password, and where two known values overlap.
+- A random password with two slashes is no longer taken for a path, which kept
+  its bare copies readable.
 - The name `1Password` after the word "password" is no longer redacted.
 - Applying an erasure no longer fails on a record over 64 MiB, or on an archive
   too large for 32 segments.

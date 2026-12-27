@@ -1,12 +1,11 @@
 import { isBoundedOccurrence } from './isBoundedOccurrence'
-import { leavesNoPartOfValue } from './leavesNoPartOfValue'
 import type { ChosenSecretPassage } from './types/ChosenSecretPassage'
 import type { ConversationFragmentRecord } from './types/ConversationFragmentRecord'
 
 /**
  * The values the chosen passages point at in one fragment. A passage that lies
- * outside its text was made for other bytes, and one inside a longer word or
- * cut by a pattern would not be replaced whole: each is refused.
+ * outside its text was made for other bytes, and one inside a longer word would
+ * never be replaced: each is refused.
  */
 export const listChosenSecrets = (
   { fragmentSha256, record }: ConversationFragmentRecord,
@@ -21,12 +20,9 @@ export const listChosenSecrets = (
         throw new Error(
           `fragment ${fragmentSha256}: a chosen secret lies outside its text`,
         )
-      if (
-        !isBoundedOccurrence(text, start, length) ||
-        !leavesNoPartOfValue(text, value)
-      )
+      if (!isBoundedOccurrence(text, start, length))
         throw new Error(
-          `fragment ${fragmentSha256}: a chosen secret is part of a longer word or value`,
+          `fragment ${fragmentSha256}: a chosen secret is part of a longer word`,
         )
       return value
     })

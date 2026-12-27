@@ -3,7 +3,6 @@ import test from 'node:test'
 import { createChosenSecretFixture } from './fixtures/createChosenSecretFixture'
 import { redactFragmentsInArchive } from './fixtures/redactFragmentsInArchive'
 import { hashConversationFragment } from './hashConversationFragment'
-import { leavesNoPartOfValue } from './leavesNoPartOfValue'
 import { validateConversationErasurePlan } from './validators/validateConversationErasurePlan'
 
 void test('a word a person points out is replaced everywhere and never written in the plan', async (context) => {
@@ -67,12 +66,4 @@ void test('a plan refuses a malformed passage', async (context) => {
       }),
     /does not replace/,
   )
-})
-
-void test('a value a pattern would cut in two is not left half readable', () => {
-  const { word, labelled } = createChosenSecretFixture()
-  const text = labelled.events[0]?.text ?? ''
-  assert.equal(leavesNoPartOfValue(text, word), true)
-  assert.equal(leavesNoPartOfValue(`it was ${word}`, word), true)
-  assert.equal(leavesNoPartOfValue(text, `${word}" for`), false)
 })

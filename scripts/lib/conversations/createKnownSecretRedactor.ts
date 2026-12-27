@@ -11,7 +11,7 @@ import type { KnownSecretRedactor } from './types/KnownSecretRedactor'
  *
  * One pass per text: a rolling hash of every eight-unit window is looked up
  * among the values' prefixes, and the longest bounded value starting there is
- * replaced. A text holding none comes back as the same string.
+ * replaced, with any other that overlaps it. A text holding none comes back as the same string.
  */
 export const createKnownSecretRedactor = (
   values: Iterable<string>,
@@ -27,20 +27,20 @@ export const createKnownSecretRedactor = (
     let redactions = 0
     let hash = hashTextWindow(text, 0, width)
     for (let start = 0; ; start++) {
-      const value =
-        start < copied
-          ? undefined
-          : byPrefix
-              .get(hash)
-              ?.find(
-                (candidate) =>
-                  text.startsWith(candidate, start) &&
-                  isBoundedOccurrence(text, start, candidate.length),
-              )
-      if (value !== undefined) {
-        pieces.push(text.slice(copied, start), '[REDACTED:secret]')
+      const value = byPrefix
+        .get(hash)
+        ?.find(
+          (candidate) =>
+            text.startsWith(candidate, start) &&
+            isBoundedOccurrence(text, start, candidate.length),
+        )
+      if (value !== undefined && start + value.length > copied) {
+        // A value that begins inside the last one only makes it longer.
+        if (start >= copied) {
+          pieces.push(text.slice(copied, start), '[REDACTED:secret]')
+          redactions++
+        }
         copied = start + value.length
-        redactions++
       }
       if (start + width >= text.length) break
       hash = rollTextWindowHash(

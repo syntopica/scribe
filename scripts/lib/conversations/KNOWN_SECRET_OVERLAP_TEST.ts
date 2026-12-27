@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createKnownSecretRedactor } from './createKnownSecretRedactor'
+import { listRemovedSpanSecrets } from './listRemovedSpanSecrets'
+import { redactConversationText } from './redactConversationText'
+
+void test('a known value a pattern stops inside goes whole', () => {
+  const [head, tail] = [
+    ['vK7q', 'Zp2x'],
+    ['Rt9w', 'Lm4s'],
+  ].map((parts) => parts.join('')) as [string, string]
+  const known = createKnownSecretRedactor([`${head},${tail}`])
+  for (const text of [
+    `DB_PASSWORD=${head},${tail}`,
+    `password=${head},${tail} host=a`,
+    `it was ${head},${tail} then`,
+    `password: "${head},${tail}" and ${head},${tail}`,
+  ]) {
+    const redacted = redactConversationText(text, known)
+    assert.ok(!redacted.text.includes(head), text)
+    assert.ok(!redacted.text.includes(tail), text)
+    assert.equal(
+      redactConversationText(redacted.text, known).text,
+      redacted.text,
+    )
+  }
+})
+
+void test('two known values that overlap leave nothing between them', () => {
+  const known = createKnownSecretRedactor(['alpha-one two', 'one two three'])
+  assert.deepEqual(known('so alpha-one two three it is'), {
+    text: 'so [REDACTED:secret] it is',
+    redactions: 1,
+  })
+})
+
+void test('a random password with slashes is searched for, a path is not', () => {
+  const chased = (text: string) =>
+    listRemovedSpanSecrets({ kind: 'secret', text, before: 'password: "' })
+      .length > 0
+  for (const parts of [
+    ['aB3', 'x9Q', 'Zk2m7Lp'],
+    ['', 'p4W', 'x7Rt2Kq9'],
+  ])
+    assert.ok(chased(parts.join('/')), parts.join('/'))
+  for (const path of [
+    '~/certs/server1.pem',
+    '/etc/app9/keys.json',
+    './key9.pem',
+    '../key9.pem',
+    'src/v2/Login9.tsx',
+    'docs/2026/notes',
+  ])
+    assert.ok(!chased(path), path)
+})

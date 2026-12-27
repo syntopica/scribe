@@ -56,10 +56,10 @@ import { VALUE_JOINER_PATTERN } from './constants/VALUE_JOINER_PATTERN'
 import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { VENDOR_TOKEN_PATTERNS } from './constants/VENDOR_TOKEN_PATTERNS'
 import { countBelow } from './countBelow'
-import { countBoundedOccurrences } from './countBoundedOccurrences'
 import { countOccurrences } from './countOccurrences'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
 import { credentialFlagValueEnd } from './credentialFlagValueEnd'
+import { cutsKnownSecret } from './cutsKnownSecret'
 import { hashText } from './hashText'
 import { hasTokenShape } from './hasTokenShape'
 import { holdsEscapedPrivateKey } from './holdsEscapedPrivateKey'
@@ -80,6 +80,7 @@ import { isNonSecretValue } from './isNonSecretValue'
 import { isOpaqueTokenValue } from './isOpaqueTokenValue'
 import { isOrdinaryValueShape } from './isOrdinaryValueShape'
 import { isPasswordLabel } from './isPasswordLabel'
+import { isPathShapedValue } from './isPathShapedValue'
 import { isPemBodyLine } from './isPemBodyLine'
 import { isPemHeaderLine } from './isPemHeaderLine'
 import { isPrivateKeyMarkerLine } from './isPrivateKeyMarkerLine'
@@ -97,7 +98,6 @@ import { isUpperCaseText } from './isUpperCaseText'
 import { isUuidValue } from './isUuidValue'
 import { isVariableNameValue } from './isVariableNameValue'
 import { leadingKeyMaterialLength } from './leadingKeyMaterialLength'
-import { leavesNoPartOfValue } from './leavesNoPartOfValue'
 import { listChosenSecrets } from './listChosenSecrets'
 import { listKeyMaterialLines } from './listKeyMaterialLines'
 import { listRecordRedactedSecrets } from './listRecordRedactedSecrets'
@@ -178,8 +178,7 @@ export const conversationRedactorSha256 = () =>
       redactSensitiveText,
       redactConversationRecord,
       listChosenSecrets,
-      leavesNoPartOfValue,
-      countBoundedOccurrences,
+      cutsKnownSecret,
       isBase64Character,
       PEM_BODY_PREFIX_MAX_LENGTH,
       isPemBodyLine,
@@ -214,6 +213,7 @@ export const conversationRedactorSha256 = () =>
       MODEL_FAMILIES,
       isDigitlessPasswordValue,
       isOrdinaryValueShape,
+      isPathShapedValue,
       isUuidValue,
       isProductNameValue,
       characterClassChangeRate,
