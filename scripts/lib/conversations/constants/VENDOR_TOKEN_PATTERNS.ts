@@ -163,4 +163,70 @@ export const VENDOR_TOKEN_PATTERNS: readonly (readonly [RegExp, string])[] = [
     ),
     '[REDACTED:token]',
   ],
+  // cloudflare user, account, access and global tokens
+  [
+    new RegExp(
+      String.raw`c${TOKEN_LEFT_EDGE}f(?:ut|at|k|ast)_[A-Za-z0-9]{30,}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
+  // resend-api-key
+  [
+    new RegExp(
+      String.raw`r${TOKEN_LEFT_EDGE}e_[A-Za-z0-9]{8}_[A-Za-z0-9]{24}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
+  // supabase access token and secret key
+  [
+    new RegExp(
+      String.raw`s${TOKEN_LEFT_EDGE}b(?:p_[a-f0-9]{40}|_secret_[A-Za-z0-9_-]{20,})`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
+  // google-oauth-client-secret
+  [
+    new RegExp(String.raw`G${TOKEN_LEFT_EDGE}OCSPX-[A-Za-z0-9_-]{20,}`, 'gu'),
+    '[REDACTED:token]',
+  ],
+  // google oauth access and refresh tokens, and api keys of the AQ. form
+  [
+    new RegExp(
+      String.raw`(?:y${TOKEN_LEFT_EDGE}a29\.[A-Za-z0-9_.-]{30,}|(?:1${TOKEN_LEFT_EDGE}//0|A${TOKEN_LEFT_EDGE}Q\.)[A-Za-z0-9_-]{30,})`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
+  // webhook signing secret (Stripe, Resend, Svix)
+  [
+    new RegExp(String.raw`w${TOKEN_LEFT_EDGE}hsec_[A-Za-z0-9+/=]{20,}`, 'gu'),
+    '[REDACTED:token]',
+  ],
+  // firecrawl-api-key
+  [
+    new RegExp(
+      String.raw`f${TOKEN_LEFT_EDGE}c-[a-f0-9]{32}${TOKEN_RIGHT_EDGE}`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
+  // discord-bot-token
+  [
+    new RegExp(
+      String.raw`[MNO]${TOKEN_LEFT_EDGE}[A-Za-z0-9_-]{23,27}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,40}(?![A-Za-z0-9_-])`,
+      'gu',
+    ),
+    '[REDACTED:token]',
+  ],
+  // slack-webhook-url: the path is the secret
+  [
+    new RegExp(
+      String.raw`(hooks\.slack\.com/services/)T[A-Za-z0-9]+/B[A-Za-z0-9]+/[A-Za-z0-9]{20,}`,
+      'gu',
+    ),
+    '$1[REDACTED:token]',
+  ],
 ]

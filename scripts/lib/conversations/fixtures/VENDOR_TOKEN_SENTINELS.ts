@@ -42,4 +42,24 @@ export const VENDOR_TOKEN_SENTINELS: Record<string, string> = {
   telegram: '12345678' + ':AA' + A.slice(0, 33),
   atrium: 'atrium' + '_' + 'aB3_-'.repeat(8) + 'xYz',
   'atrium-capitals': 'atrium' + '_' + 'A'.repeat(43),
+  cloudflare: 'cf' + 'ut_' + A.slice(0, 40) + '0123456789',
+  resend: 're' + '_' + A.slice(0, 8) + '_' + A.slice(8, 32),
+  'supabase-access': 'sb' + 'p_' + '0123456789abcdef'.repeat(3).slice(0, 40),
+  'supabase-secret': 'sb' + '_secret_' + A.slice(0, 31),
+  'google-oauth-secret': 'GOC' + 'SPX-' + A.slice(0, 28),
+  'google-access': 'ya' + '29.' + A.slice(0, 60),
+  'google-refresh': '1/' + '/0' + A.slice(0, 40),
+  'google-aq': 'A' + 'Q.' + A.slice(0, 50),
+  'webhook-signing': 'wh' + 'sec_' + A.slice(0, 32),
+  firecrawl: 'fc' + '-' + '0123456789abcdef'.repeat(3).slice(0, 32),
+  'discord-bot':
+    'MT' + A.slice(0, 24) + '.' + A.slice(0, 6) + '.' + A.slice(0, 38),
+  'slack-webhook':
+    'hooks.slack' +
+    '.com/services/T0' +
+    A.slice(0, 8) +
+    '/B0' +
+    A.slice(0, 8) +
+    '/' +
+    A.slice(0, 24),
 }
