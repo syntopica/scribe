@@ -5,6 +5,7 @@ import { CONVERSATION_SEGMENT_FRAGMENT_LIMIT } from './constants/CONVERSATION_SE
 import { conversationCaptureVersionStamp } from './conversationCaptureVersionStamp'
 import { conversationHostLabel } from './conversationHostLabel'
 import { hashConversationFragment } from './hashConversationFragment'
+import { keepArchivedRedactions } from './keepArchivedRedactions'
 import { materializeConversations } from './materializeConversations'
 import { openConversationArchiveState } from './openConversationArchiveState'
 import { publishConversationSegment } from './publishConversationSegment'
@@ -37,6 +38,9 @@ import { withArchiveWriteLock } from './withArchiveWriteLock'
  * the same record under the same hash, so it costs the reducer nothing; what
  * it adds is the host, which is the one fact about a known conversation the
  * other machine cannot supply.
+ *
+ * An event the archive holds redacted stays redacted, although the original
+ * file still has the plain text (`keepArchivedRedactions`).
  *
  * Cache rows are committed last, and only for artifacts whose fingerprint was
  * stable across the read and whose fragments are now published. A crash
@@ -131,7 +135,11 @@ export const publishConversationCapture = async (options: {
       host,
       onArtifact: async ({ key, fingerprint, records }) => {
         const hashes: string[] = []
-        for (const record of records.map(upgradeConversationRecord)) {
+        for (const captured of records.map(upgradeConversationRecord)) {
+          const record = keepArchivedRedactions(
+            captured,
+            state.conversation(captured.id),
+          )
           const hash = hashConversationFragment(record)
           hashes.push(hash)
           if (state.hasFragment(hash)) {

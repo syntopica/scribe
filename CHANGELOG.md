@@ -26,6 +26,9 @@ release.
 
 ### Fixed
 
+- Capturing an original again no longer puts back what a redaction removed: an
+  event the archive holds redacted stays redacted, although the file on disk
+  still has the plain text.
 - A redaction hides everything either the patterns or the known values find in
   the text as it came, so a value a pattern cuts, as at the comma of an unquoted
   password, or two that overlap leave no piece in sight.
