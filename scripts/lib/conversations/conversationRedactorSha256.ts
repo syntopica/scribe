@@ -30,6 +30,7 @@ import { KNOWN_SECRET_MIN_LENGTH } from './constants/KNOWN_SECRET_MIN_LENGTH'
 import { LABEL_TO_VALUE_SOURCE } from './constants/LABEL_TO_VALUE_SOURCE'
 import { LITERAL_ESCAPE_MARK } from './constants/LITERAL_ESCAPE_MARK'
 import { LITERAL_ESCAPE_PATTERN } from './constants/LITERAL_ESCAPE_PATTERN'
+import { MODEL_FAMILIES } from './constants/MODEL_FAMILIES'
 import { NAMED_ASSIGNMENT_PATTERN } from './constants/NAMED_ASSIGNMENT_PATTERN'
 import { NAMED_VALUE_PATTERN } from './constants/NAMED_VALUE_PATTERN'
 import { NON_SECRET_VARIABLE_WORDS } from './constants/NON_SECRET_VARIABLE_WORDS'
@@ -71,6 +72,7 @@ import { isDigitlessPasswordValue } from './isDigitlessPasswordValue'
 import { isFilePathValue } from './isFilePathValue'
 import { isInlineSecretLabel } from './isInlineSecretLabel'
 import { isKnownSecretCandidate } from './isKnownSecretCandidate'
+import { isModelNameValue } from './isModelNameValue'
 import { isNamedSecretLabel } from './isNamedSecretLabel'
 import { isNamedValueSecret } from './isNamedValueSecret'
 import { isNonSecretValue } from './isNonSecretValue'
@@ -202,6 +204,8 @@ export const conversationRedactorSha256 = () =>
       isRecurringSecretValue,
       isOpaqueTokenValue,
       isTechnicalTermValue,
+      isModelNameValue,
+      MODEL_FAMILIES,
       isDigitlessPasswordValue,
       isOrdinaryValueShape,
       isUuidValue,

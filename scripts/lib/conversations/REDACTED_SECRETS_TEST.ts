@@ -14,6 +14,7 @@ void test('a removed value that is a secret anywhere is searched for', () => {
   const LABELLED = ['fixture', 'secret', '123'].join('-')
   const SHORT = ['kestrel', '7Q'].join('')
   const DIGITLESS = ['mn!K', 'p@Tr'].join('')
+  const MODEL_LIKE = ['claude', 'Kestrel77'].join('-')
   const PUNCTUATED = ['fj4', 'q:w#8', 'x'].join('')
   const ID = ['0f8fad5b', 'd9cb', '469f', 'a165', '70867728950e'].join('-')
   const KEY_LINE = 'MIIEowIBAAKCAQEA7synthetic0key1body2line3'
@@ -33,6 +34,7 @@ void test('a removed value that is a secret anywhere is searched for', () => {
     [`CF_API_TOKENS=${SHORT}`, SHORT],
     [`secret key: "${SHORT}"`, SHORT],
     [`password: "${DIGITLESS}"`, DIGITLESS],
+    [`password: "${MODEL_LIKE}"`, MODEL_LIKE],
     [`db postgresql://app:${PUNCTUATED}@db.invalid/app`, PUNCTUATED],
     [`-----BEGIN RSA ${KEY}\n${KEY_LINE}\n-----END RSA ${KEY}`, KEY_LINE],
     [`"-----BEGIN RSA ${KEY}\\n${KEY_LINE}\\n-----END RSA ${KEY}"`, KEY_LINE],
@@ -53,6 +55,8 @@ void test('a removed value every conversation repeats is not', () => {
     ['messageSecret: ', 'Uint8Array'],
     ['token: ', 'HMAC-SHA256'],
     ['tokens: ', ['claude', 'sonnet', '5'].join('-')],
+    ['tokens: ', ['GPT', '4o', 'mini'].join('-')],
+    ['tokens: ', ['claude', '3', '5', 'haiku', '20241022'].join('-')],
     ['Password: ', 'Incorrecta'],
     ['password: ', '**Obligatorio'],
     ['  Clave: ', '2026-12-27-some-page-1a'],
