@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-c851e92d-2c3d-477d-9ecb-b42da987f121",
+  "title": "Read sshpass after a mysql word and quotes that span lines before a glued -p",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-27",
+  "notes": [
+    "2026-12-27: a mysql-family word earlier on the line hides a later sshpass from its own option pattern, and an escaped quote that spans lines ends the command before -p. Measured on 14,510 distinct real command lines of the archive: neither shape occurs, and none of the 13 values left looks like a generated password. Wait until the archive rewrite is verified: a changed redactor refuses its plan."
+  ],
+  "done_when": [
+    "sshpass has its own command pattern and pass, a quoted value may span escaped line breaks within the length bound, and GLUED_SECRETS_TEST.ts covers both shapes."
+  ]
+}
