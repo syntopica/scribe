@@ -10,12 +10,13 @@ release.
 - `scribe erase plan|apply|verify` spread segments over worker threads
   (`--workers`, default 4), run the redactor once per text in a redaction plan,
   and print one progress line per segment on stderr.
-- A redaction chases a removed value into other text only when it is a secret
-  there too: a password or URL password of no ordinary shape, a random token, a
-  short token after a secret label, or a line of key material. Issue keys,
-  paths, versions and dates after a bare `key` label are redacted where they
-  stand and no longer everywhere else. `erase verify` searches for the same
-  values.
+- A redaction chases a removed value into other text unless it is no secret
+  there: a date, path, version, command flag or technical term, or a value that
+  is not random after a bare `key` label, such as an issue key. Those are
+  redacted where they stand and no longer everywhere else. `erase verify`
+  searches for the same values.
+- A removed password without digits is chased too when it mixes upper case,
+  lower case and symbols, and so is a token used as the user name of a URL.
 
 ### Fixed
 

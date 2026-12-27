@@ -1,6 +1,5 @@
-import { URL_USER_PASSWORD_PATTERN } from './constants/URL_USER_PASSWORD_PATTERN'
+import { URL_USER_PATTERN } from './constants/URL_USER_PATTERN'
 import { isOpaqueTokenValue } from './isOpaqueTokenValue'
-import { isOrdinaryValueShape } from './isOrdinaryValueShape'
 import { isRecurringSecretValue } from './isRecurringSecretValue'
 import { listKeyMaterialLines } from './listKeyMaterialLines'
 import type { RemovedSpan } from './types/RemovedSpan'
@@ -16,9 +15,14 @@ import type { RemovedSpan } from './types/RemovedSpan'
  */
 export const listRemovedSpanSecrets = ({ kind, text, before }: RemovedSpan) => {
   if (kind === 'private-key') return listKeyMaterialLines(text)
-  if (kind !== 'credentials')
-    return isRecurringSecretValue(text, before) ? [text] : []
-  const password = URL_USER_PASSWORD_PATTERN.exec(text)?.groups?.['password']
-  if (password === undefined) return isOpaqueTokenValue(text) ? [text] : []
-  return isOrdinaryValueShape(password) ? [] : [password]
+  const user =
+    kind === 'credentials' ? (URL_USER_PATTERN.exec(text)?.[0] ?? '') : ''
+  // The password may hold any character, `:` and `/` too; the user name is a
+  // secret only when it is a token, as in `https://TOKEN:x-oauth-basic@host`.
+  const password = text.slice(user.length)
+  const token = user.slice(0, -1)
+  return [
+    ...(isOpaqueTokenValue(token) ? [token] : []),
+    ...(isRecurringSecretValue(password, before) ? [password] : []),
+  ]
 }

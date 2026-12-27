@@ -12,6 +12,9 @@ void test('a removed value that is a secret anywhere is searched for', () => {
   const OPAQUE = ['q7Rk2', 'Zp9Wd4', 'Lx8Tn3', 'Vb6'].join('')
   const SYMBOLS = [';Kd', 'P;7Q!R~4mztw'].join('')
   const LABELLED = ['fixture', 'secret', '123'].join('-')
+  const SHORT = ['kestrel', '7Q'].join('')
+  const DIGITLESS = ['mn!K', 'p@Tr'].join('')
+  const PUNCTUATED = ['fj4', 'q:w#8', 'x'].join('')
   const ID = ['0f8fad5b', 'd9cb', '469f', 'a165', '70867728950e'].join('-')
   const KEY_LINE = 'MIIEowIBAAKCAQEA7synthetic0key1body2line3'
   const KEY = ['PRIVATE', 'KEY-----'].join(' ')
@@ -24,6 +27,13 @@ void test('a removed value that is a secret anywhere is searched for', () => {
     [`token Bearer ${OPAQUE} kept`, OPAQUE],
     [`key: '${OPAQUE}'`, OPAQUE],
     [`api_token: '${ID}'`, ID],
+    [`curl -u admin:${SHORT} https://host.invalid`, SHORT],
+    [`Contraseña MySQL: ${SHORT}`, SHORT],
+    [`ATOKENS_PASSWORD=${SHORT}`, SHORT],
+    [`CF_API_TOKENS=${SHORT}`, SHORT],
+    [`secret key: "${SHORT}"`, SHORT],
+    [`password: "${DIGITLESS}"`, DIGITLESS],
+    [`db postgresql://app:${PUNCTUATED}@db.invalid/app`, PUNCTUATED],
     [`-----BEGIN RSA ${KEY}\n${KEY_LINE}\n-----END RSA ${KEY}`, KEY_LINE],
     [`"-----BEGIN RSA ${KEY}\\n${KEY_LINE}\\n-----END RSA ${KEY}"`, KEY_LINE],
   ] as const)
@@ -39,7 +49,12 @@ void test('a removed value every conversation repeats is not', () => {
     ["key: '", ['PROJ', '1234567'].join('-')],
     ["key: '", 'harness@2.14.0'],
     ["key: '", ['0f8fad5b', 'd9cb', '469f', 'a165', '70867728950e'].join('-')],
+    ['"cacheKey": "', ['PROJ', '1234567'].join('-')],
     ['messageSecret: ', 'Uint8Array'],
+    ['token: ', 'HMAC-SHA256'],
+    ['tokens: ', ['claude', 'sonnet', '5'].join('-')],
+    ['Password: ', 'Incorrecta'],
+    ['password: ', '**Obligatorio'],
     ['  Clave: ', '2026-12-27-some-page-1a'],
     ['  --password ', ['--default-character-set', 'utf8mb4'].join('=')],
     ['Clave: ', 'exports/2026-10-20/part1'],
