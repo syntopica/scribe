@@ -30,10 +30,7 @@ export const VENDOR_TOKEN_PATTERNS: readonly (readonly [RegExp, string])[] = [
   ],
   // gcp-api-key
   [
-    new RegExp(
-      String.raw`A${TOKEN_LEFT_EDGE}Iza[A-Za-z0-9_-]{35}(?![A-Za-z0-9-])`,
-      'gu',
-    ),
+    new RegExp(String.raw`A${TOKEN_LEFT_EDGE}Iza[A-Za-z0-9_-]{35}`, 'gu'),
     '[REDACTED:token]',
   ],
   // sendgrid-api-token
@@ -187,15 +184,12 @@ export const VENDOR_TOKEN_PATTERNS: readonly (readonly [RegExp, string])[] = [
     ),
     '[REDACTED:token]',
   ],
-  // google-oauth-client-secret
-  [
-    new RegExp(String.raw`G${TOKEN_LEFT_EDGE}OCSPX-[A-Za-z0-9_-]{20,}`, 'gu'),
-    '[REDACTED:token]',
-  ],
+  // google-oauth-client-secret: a page copied as text glues it to the word before
+  [/GOCSPX-[A-Za-z0-9_-]{20,}/gu, '[REDACTED:token]'],
   // google oauth access and refresh tokens, and api keys of the AQ. form
   [
     new RegExp(
-      String.raw`(?:y${TOKEN_LEFT_EDGE}a29\.[A-Za-z0-9_.-]{30,}|(?:1${TOKEN_LEFT_EDGE}//0|A${TOKEN_LEFT_EDGE}Q\.)[A-Za-z0-9_-]{30,})`,
+      String.raw`(?:y${TOKEN_LEFT_EDGE}a29\.[A-Za-z0-9_.-]{30,}|(?:1//0|A${TOKEN_LEFT_EDGE}Q\.)[A-Za-z0-9_-]{30,})`,
       'gu',
     ),
     '[REDACTED:token]',

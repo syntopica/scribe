@@ -42,3 +42,10 @@ void test('a URL keeps its scheme and host', () => {
     )
   }
 })
+
+void test('a Google secret glued to the words around it is redacted', () => {
+  const google = VENDOR_TOKEN_SENTINELS['google-oauth-secret'] ?? ''
+  const key = 'AI' + 'za' + 'aB3dE'.repeat(7)
+  const { text } = redactSensitiveText(`secret${google} ${key}NEXT_NAME`)
+  assert.equal(text, 'secret[REDACTED:token] [REDACTED:token]NEXT_NAME')
+})
