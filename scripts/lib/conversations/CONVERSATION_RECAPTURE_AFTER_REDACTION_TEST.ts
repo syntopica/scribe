@@ -64,7 +64,10 @@ void test('reading an original again does not put back what a redaction removed'
   assert.equal(again.metrics.fullyParsed, 1)
   const second = claudeCodeLine('and one more turn', '2026-08-31T00:01:00.000Z')
   await fs.appendFile(path, `${second}\n`)
-  await capture('2026-09-01T12:00:00.000Z')
+  // A second file of the same session, read after the first was published.
+  await fs.writeFile(join(directory, 'session-copy.jsonl'), `${first}\n`)
+  await fs.writeFile(join(directory, 'tail-copy.jsonl'), `${first}\n`)
+  await capture('2026-09-01T12:00:00.000Z', 1)
 
   const { segments } = await readConversationArchiveGeneration(root)
   for (const name of await fs.readdir(segments))

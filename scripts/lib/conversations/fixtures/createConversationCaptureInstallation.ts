@@ -31,13 +31,14 @@ export const createConversationCaptureInstallation = async (context: {
     home,
     root,
     statePath: join(home, 'state.sqlite3'),
-    capture: async (createdAt: string) =>
+    capture: async (createdAt: string, fragmentLimit?: number) =>
       publishConversationCapture({
         home,
         root,
         statePath: join(home, 'state.sqlite3'),
         sources: CONVERSATION_CAPTURE_FIXTURE_SOURCES,
         createdAt,
+        ...(fragmentLimit === undefined ? {} : { fragmentLimit }),
       }),
   }
 }
