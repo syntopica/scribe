@@ -1,4 +1,5 @@
 import { forEachConversationArchiveSegmentEntry } from './forEachConversationArchiveSegmentEntry'
+import { listChosenSecrets } from './listChosenSecrets'
 import { listUnredactableConversationFields } from './listUnredactableConversationFields'
 import { readConversationRecordPatternRedaction } from './readConversationRecordPatternRedaction'
 import type { ConversationArchiveSegmentLocation } from './types/ConversationArchiveSegmentLocation'
@@ -34,7 +35,10 @@ export const createPlanScanSegmentTask =
       )
         return
       const found = readConversationRecordPatternRedaction(record)
-      result.values.push(...found.secrets)
+      result.values.push(
+        ...found.secrets,
+        ...listChosenSecrets(entry, context.chosenSecrets),
+      )
       if (found.redactions > 0) result.redactable.push(fragmentSha256)
       else {
         result.clean.push(fragmentSha256)

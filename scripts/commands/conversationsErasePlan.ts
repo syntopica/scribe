@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { planConversationArchiveErasureFromRoot } from '../lib/conversations/planConversationArchiveErasureFromRoot'
+import { readChosenSecretPassagesFile } from '../lib/conversations/readChosenSecretPassagesFile'
 import { readConversationIdsFile } from '../lib/conversations/readConversationIdsFile'
 import { writeNewConversationJsonFile } from '../lib/conversations/writeNewConversationJsonFile'
 import { flagValue } from '../lib/machine/cli/flagValue'
@@ -16,6 +17,8 @@ import { conversationWorkersFlag } from './conversationWorkersFlag'
  * plan names only the fragments the current redactor would change; requested
  * conversations it finds clean are reported as `unchangedConversationIds`, and
  * a request with nothing to redact writes no plan.
+ * `--chosen-secrets` names a JSON file with the places of secrets a person
+ * pointed out, which are then replaced wherever else they stand.
  */
 export const conversationsErasePlan = async (argv: string[]) => {
   const requestedRoot = flagValue(argv, '--root')
@@ -43,6 +46,12 @@ export const conversationsErasePlan = async (argv: string[]) => {
     process.exitCode = 2
     return
   }
+  const chosenFile = flagValue(argv, '--chosen-secrets')
+  if (chosenFile !== undefined && reason !== 'redaction') {
+    console.error('--chosen-secrets needs --reason redaction')
+    process.exitCode = 2
+    return
+  }
   const matched = new Set<string>()
   const unredactable = new Set<string>()
   const plan = await planConversationArchiveErasureFromRoot({
@@ -56,6 +65,10 @@ export const conversationsErasePlan = async (argv: string[]) => {
     removeConversationIds: requested,
     matchedConversationIds: matched,
     unredactableConversationIds: unredactable,
+    chosenSecrets:
+      chosenFile === undefined
+        ? undefined
+        : await readChosenSecretPassagesFile(resolve(chosenFile)),
   })
   const planned = new Set(plan.conversationIds)
   const report = {

@@ -32,6 +32,7 @@ export const readConversationRedactionReplacements = async (
   const secrets = await collectKnownSecretValues({
     ...pass,
     planned: options.planned,
+    chosenSecrets: options.chosenSecrets,
   })
   const replaced = new Map<string, string>()
   const stillRedactable = new Set<string>()

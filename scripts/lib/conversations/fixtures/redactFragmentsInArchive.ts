@@ -1,5 +1,6 @@
 import { applyConversationArchiveErasure } from '../applyConversationArchiveErasure'
 import { planConversationArchiveErasureFromRoot } from '../planConversationArchiveErasureFromRoot'
+import type { ChosenSecretPassage } from '../types/ChosenSecretPassage'
 import type { ConversationRecord } from '../types/ConversationRecord'
 import type { TestCleanupContext } from '../types/TestCleanupContext'
 import { verifyConversationArchiveErasure } from '../verifyConversationArchiveErasure'
@@ -13,6 +14,7 @@ export const redactFragmentsInArchive = async (
   context: TestCleanupContext,
   fragments: ConversationRecord[],
   conversationIds: string[],
+  chosenSecrets?: ChosenSecretPassage[],
 ) => {
   const archive = await seedConversationSegmentArchive(context, fragments)
   const unredactable = new Set<string>()
@@ -22,6 +24,7 @@ export const redactFragmentsInArchive = async (
     reason: 'redaction',
     removeConversationIds: conversationIds,
     unredactableConversationIds: unredactable,
+    chosenSecrets,
   })
   const applied = await applyConversationArchiveErasure({
     root: archive.root,

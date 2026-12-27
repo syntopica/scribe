@@ -3,7 +3,7 @@ import type { CollectKnownSecretValuesOptions } from './types/CollectKnownSecret
 
 /**
  * Every secret the pattern redactor removes from the planned fragments
- * (`listRedactedSecrets`).
+ * (`listRedactedSecrets`), and those a person pointed out in them.
  *
  * Plan, apply and verify each derive the set from the same generation and the
  * same redactor, both of which the plan pins, so the set itself is never
@@ -16,7 +16,10 @@ export const collectKnownSecretValues = async (
   for await (const found of spreadConversationSegments({
     ...options,
     task: 'redactedSecrets',
-    context: { planned: options.planned },
+    context: {
+      planned: options.planned,
+      chosenSecrets: options.chosenSecrets,
+    },
   }))
     for (const value of found) values.add(value)
   return values

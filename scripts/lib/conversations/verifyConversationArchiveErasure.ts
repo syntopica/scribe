@@ -58,6 +58,7 @@ export const verifyConversationArchiveErasure = async (
           root: options.root,
           generationId: options.plan.fromGenerationId,
           planned,
+          chosenSecrets: options.plan.chosenSecrets,
           ...settings,
         })
       : undefined

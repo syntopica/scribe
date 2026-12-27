@@ -5,6 +5,12 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- `scribe erase plan --reason redaction --chosen-secrets FILE` also replaces
+  secrets a person pointed out and no rule can tell from a word. The file and
+  the plan name their places, never their values.
+
 ### Changed
 
 - `scribe erase plan|apply|verify` spread segments over worker threads

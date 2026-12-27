@@ -1,5 +1,6 @@
 import { conversationRedactorSha256 } from './conversationRedactorSha256'
 import { hashConversationSegmentSet } from './hashConversationSegmentSet'
+import type { ChosenSecretPassage } from './types/ChosenSecretPassage'
 import type { ConversationErasurePlan } from './types/ConversationErasurePlan'
 import type { ConversationFragmentReference } from './types/ConversationFragmentReference'
 
@@ -24,6 +25,7 @@ export const planConversationArchiveErasure = (options: {
   reason: ConversationErasurePlan['reason']
   removeFragmentSha256?: readonly string[]
   removeConversationIds?: readonly string[]
+  chosenSecrets?: readonly ChosenSecretPassage[] | undefined
 }): ConversationErasurePlan => {
   const removedFragments = new Set(options.removeFragmentSha256 ?? [])
   const removedConversations = new Set(options.removeConversationIds ?? [])
@@ -65,6 +67,10 @@ export const planConversationArchiveErasure = (options: {
     ...(options.reason === 'redaction'
       ? { redactorSha256: conversationRedactorSha256() }
       : {}),
+    ...(options.chosenSecrets === undefined ||
+    options.chosenSecrets.length === 0
+      ? {}
+      : { chosenSecrets: [...options.chosenSecrets] }),
     conversationIds: conversations.map((entry) => entry.conversationId),
     conversations,
   }

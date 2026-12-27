@@ -45,6 +45,7 @@ export const planConversationArchiveErasureFromRoot = async (
       redacting,
       requestedConversations,
       requestedFragments,
+      chosenSecrets: options.chosenSecrets,
     })
   const { values, clean, rewritten } = found
   if (values.size > 0 && clean.size > 0)
@@ -54,6 +55,11 @@ export const planConversationArchiveErasureFromRoot = async (
       context: { values, clean, rewritten },
     }))
       for (const hash of holding) redactable.add(hash)
+  for (const { fragmentSha256 } of options.chosenSecrets ?? [])
+    if (!redactable.has(fragmentSha256))
+      throw new Error(
+        `a chosen secret names fragment ${fragmentSha256}, which this plan does not redact`,
+      )
   // A segment proves itself only after its last entry, so the caller's sets
   // are filled once every segment has.
   for (const id of matched) options.matchedConversationIds?.add(id)
@@ -65,7 +71,10 @@ export const planConversationArchiveErasureFromRoot = async (
     createdAt: options.createdAt,
     reason: options.reason,
     ...(redacting
-      ? { removeFragmentSha256: [...redactable] }
+      ? {
+          removeFragmentSha256: [...redactable],
+          chosenSecrets: options.chosenSecrets,
+        }
       : {
           removeFragmentSha256: [...requestedFragments],
           removeConversationIds: [...requestedConversations],

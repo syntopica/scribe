@@ -1,4 +1,6 @@
+import { acceptsChosenSecrets } from '../acceptsChosenSecrets'
 import { isConversationDigest } from '../isConversationDigest'
+import { isConversationErasureReason } from '../isConversationErasureReason'
 import type { ConversationErasurePlan } from '../types/ConversationErasurePlan'
 
 /**
@@ -32,11 +34,7 @@ export const validateConversationErasurePlan = (
     throw new Error('toGenerationId is the generation the plan erases from')
   if (!isConversationDigest(plan.segmentSetSha256))
     throw new Error('segmentSetSha256 is not a 64-character hex digest')
-  if (
-    plan.reason !== 'erasure' &&
-    plan.reason !== 'redaction' &&
-    plan.reason !== 'pack'
-  ) {
+  if (!isConversationErasureReason(plan.reason)) {
     throw new Error('reason must be erasure, redaction or pack')
   }
   if (
@@ -46,6 +44,11 @@ export const validateConversationErasurePlan = (
   ) {
     throw new Error(
       'redactorSha256 is a 64-character hex digest on a redaction plan, and absent otherwise',
+    )
+  }
+  if (!acceptsChosenSecrets(plan)) {
+    throw new Error(
+      'chosenSecrets is a list of passages on a redaction plan, and absent otherwise',
     )
   }
   if (

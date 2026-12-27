@@ -1,3 +1,4 @@
+import type { ChosenSecretPassage } from './ChosenSecretPassage'
 import type { ConversationErasurePlan } from './ConversationErasurePlan'
 
 /** An archive on disk and what to plan away from its current generation. */
@@ -22,4 +23,6 @@ export interface PlanConversationArchiveErasureFromRootOptions {
   workers?: number | undefined
   /** Receives one progress line per finished segment. */
   report?: ((line: string) => void) | undefined
+  /** Secrets a person pointed out by their place. */
+  chosenSecrets?: readonly ChosenSecretPassage[] | undefined
 }

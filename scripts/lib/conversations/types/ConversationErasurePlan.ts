@@ -1,3 +1,5 @@
+import type { ChosenSecretPassage } from './ChosenSecretPassage'
+
 /**
  * What a proposed erasure would remove, bound to the archive it was read from.
  *
@@ -25,6 +27,11 @@ export interface ConversationErasurePlan {
    * the redactor has changed since.
    */
   redactorSha256?: string
+  /**
+   * On a redaction plan, the places of the secrets a person pointed out in the
+   * planned fragments. Apply and verify read the values there again.
+   */
+  chosenSecrets?: ChosenSecretPassage[]
   /**
    * Every conversation the plan removes any fragment of, sorted. Part of the
    * contract with Atrium: `atrium erase --plan <file>` reads this field alone
