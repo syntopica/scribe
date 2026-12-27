@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-eea2e01c-e127-4b18-905c-30288af73a61",
+  "title": "Keep ids, names and timestamps out of the known secrets before the archive rewrite",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-27",
+  "related": [
+    "t-32922a67-ea3a-4ab4-872a-2d6d35421329"
+  ],
+  "notes": [
+    "2026-12-27: measured on a clone, the known-value pass alone accounts for about four fifths of the fragments a redaction rewrite would change, and a tenth of its values' top ranks cover most of them. A rewrite would remove far more than secrets.",
+    "2026-12-27: the causes seen by shape: pieces split out of a removed span (URL or flag text split at slash, colon, at and equals) that are ids or names also used in archive paths and source ids; date-and-hour timestamp prefixes; company-id and public-name shaped tokens. erase verify then refuses, because those values sit in paths, source ids and timestamps that no rewrite changes.",
+    "2026-12-27: proposal: drop a candidate that occurs in a relative path, source id or timestamp of any record, or has a date-time or UUID shape; review very frequent values locally, without logging them. This changes the plan, so re-measure."
+  ],
+  "done_when": [
+    "On a clone, erase verify reports no unredactable field, and the known-only fragment count is explained by values that are secrets."
+  ]
+}
