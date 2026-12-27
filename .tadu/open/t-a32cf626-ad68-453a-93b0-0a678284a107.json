@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-a32cf626-ad68-453a-93b0-0a678284a107",
+  "title": "Report when a capture stops at 50,000 files or cannot read a folder",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-27",
+  "notes": [
+    "2026-12-27, from reading the code: walkConversationFiles stops at 50,000 files and inspectConversationPath skips a folder it cannot read, both without a message, so a capture can miss conversations and still report success. The largest root counted that day was .codex/sessions on the Mac mini with 32,716 files. Smallest next step: return whether the walk was cut and which folders failed, and make the capture report both."
+  ],
+  "done_when": [
+    "A capture over the limit or with an unreadable folder names it in its output; a test covers both."
+  ]
+}

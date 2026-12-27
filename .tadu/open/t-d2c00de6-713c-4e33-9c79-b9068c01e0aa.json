@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-d2c00de6-713c-4e33-9c79-b9068c01e0aa",
+  "title": "Keep a pending mark that arrives while a delivery is acknowledged",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-27",
+  "notes": [
+    "2026-12-27, from reading the code, no occurrence seen: acknowledgeConversationSlice compares each record, then clearPendingDeliveries deletes by conversation id in a later transaction. If another process replays a segment in between (the sync inventory does not take the refresh lock), the newer pending mark is deleted and that version is not delivered until the conversation changes again. Smallest next step: compare and delete inside one write transaction, or delete only when the stored record is still the one compared."
+  ],
+  "done_when": [
+    "A test marks a conversation pending again between the comparison and the deletion, and the mark survives."
+  ]
+}
