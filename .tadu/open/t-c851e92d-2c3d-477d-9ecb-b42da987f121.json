@@ -3,7 +3,7 @@
   "id": "t-c851e92d-2c3d-477d-9ecb-b42da987f121",
   "title": "Read sshpass after a mysql word and quotes that span lines before a glued -p",
   "state": "pending",
-  "category": "general",
+  "category": "event-classification",
   "type": "bug",
   "priority": "low",
   "kind": "task",
