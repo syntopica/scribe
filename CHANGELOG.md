@@ -46,6 +46,8 @@ release.
 - The name `1Password` after the word "password" is no longer redacted.
 - Applying an erasure no longer fails on a record over 64 MiB, or on an archive
   too large for 32 segments.
+- Applying an erasure no longer fails with `Invalid string length` when several
+  very large conversations land in the same segment: it seals more than one.
 - `curl -u` with an empty user name, a `curl` command with escaped quotes around
   a `;` or `|`, and unquoted upper-case password variables such as
   `DB_PASSWORD=84629175` are redacted.

@@ -3,14 +3,17 @@ import { once } from 'node:events'
 import { createWriteStream, promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { CONVERSATION_BASE_GENERATION_ID } from './constants/CONVERSATION_BASE_GENERATION_ID'
+import { MAX_CONVERSATION_SEALED_SEGMENT_CHARACTERS } from './constants/MAX_CONVERSATION_SEALED_SEGMENT_CHARACTERS'
 import { MAX_CONVERSATION_SEGMENT_LINE_BYTES } from './constants/MAX_CONVERSATION_SEGMENT_LINE_BYTES'
 import { conversationFragmentBucketIndex } from './conversationFragmentBucketIndex'
 import { forEachLfLine } from './forEachLfLine'
 import { hashConversationFragment } from './hashConversationFragment'
 import { sealConversationArchiveGeneration } from './sealConversationArchiveGeneration'
 import { serializeConversationSegment } from './serializeConversationSegment'
+import { splitConversationFragmentsBySize } from './splitConversationFragmentsBySize'
 import type { ConversationRecord } from './types/ConversationRecord'
 import type { SealConversationRecordsAsGenerationOptions } from './types/SealConversationRecordsAsGenerationOptions'
+import type { SizedConversationFragment } from './types/SizedConversationFragment'
 
 /**
  * Seal a stream of fragments as the chunked base of a new, unselected generation.
@@ -18,7 +21,8 @@ import type { SealConversationRecordsAsGenerationOptions } from './types/SealCon
  * Fragments are spread over bucket files by hash and read back one bucket at a
  * time, so peak memory follows one segment rather than the corpus. Bucketing by
  * fragment hash also sends every copy of one fragment to the same bucket, where
- * the segment serializer folds them into one entry and unions their hosts.
+ * the segment serializer folds them into one entry and unions their hosts. A
+ * bucket too large for one segment is sealed as several.
  *
  * The generation is sealed, not selected: the caller decides when the archive
  * switches to it.
@@ -67,12 +71,15 @@ export const sealConversationRecordsAsGeneration = async (
           options.report?.(
             `seal: bucket ${String(index + 1)}/${String(paths.length)}`,
           )
-          const fragments: ConversationRecord[] = []
+          const fragments: SizedConversationFragment[] = []
           await forEachLfLine(
             path,
             (line) => {
               if (line.length === 0) return
-              fragments.push(JSON.parse(line) as ConversationRecord)
+              fragments.push({
+                record: JSON.parse(line) as ConversationRecord,
+                characters: line.length,
+              })
             },
             undefined,
             // A spooled record may be as large as the segment line it came from.
@@ -81,11 +88,16 @@ export const sealConversationRecordsAsGeneration = async (
           // Keeping read buckets would need disk for a second copy of the corpus.
           await fs.rm(path)
           if (fragments.length === 0) continue
-          yield serializeConversationSegment({
+          for (const group of splitConversationFragmentsBySize(
             fragments,
-            generationId: CONVERSATION_BASE_GENERATION_ID,
-            createdAt: options.createdAt,
-          })
+            options.segmentCharacters ??
+              MAX_CONVERSATION_SEALED_SEGMENT_CHARACTERS,
+          ))
+            yield serializeConversationSegment({
+              fragments: group,
+              generationId: CONVERSATION_BASE_GENERATION_ID,
+              createdAt: options.createdAt,
+            })
         }
       })(),
     })
