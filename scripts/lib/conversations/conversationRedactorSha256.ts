@@ -87,6 +87,7 @@ import { isNonSecretValue } from './isNonSecretValue'
 import { isOpaqueTokenValue } from './isOpaqueTokenValue'
 import { isOrdinaryValueShape } from './isOrdinaryValueShape'
 import { isPasswordLabel } from './isPasswordLabel'
+import { isPasswordVariableName } from './isPasswordVariableName'
 import { isPathShapedValue } from './isPathShapedValue'
 import { isPemBodyLine } from './isPemBodyLine'
 import { isPemHeaderLine } from './isPemHeaderLine'
@@ -286,6 +287,7 @@ export const conversationRedactorSha256 = () =>
       isNamedSecretLabel,
       isNamedValueSecret,
       isPasswordLabel,
+      isPasswordVariableName,
       isReferenceValueAt,
       isUpperCaseText,
       listValueReadings,

@@ -1,11 +1,13 @@
 import { ENVIRONMENT_ASSIGNMENT_PATTERN } from './constants/ENVIRONMENT_ASSIGNMENT_PATTERN'
 import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
 import { hasTokenShape } from './hasTokenShape'
+import { isCredentialValue } from './isCredentialValue'
 import { isNonSecretValue } from './isNonSecretValue'
-import { isPasswordLabel } from './isPasswordLabel'
+import { isPasswordVariableName } from './isPasswordVariableName'
 import { isSecretVariableName } from './isSecretVariableName'
 import { listValueReadings } from './listValueReadings'
 import { redactMatchedValues } from './redactMatchedValues'
+import { trimTrailing } from './trimTrailing'
 import type { RedactedText } from './types/RedactedText'
 
 /**
@@ -13,6 +15,11 @@ import type { RedactedText } from './types/RedactedText'
  * holds and whose value is token-shaped: `export RESEND_API_KEY=...` is a key,
  * `STOP_KEY = "Escape"` is a key binding and stays, and a URL is where a
  * credential goes, not one, as a code expression says how one is made.
+ *
+ * A password needs no token shape, only what `isCredentialValue` asks of one.
+ * Kept on purpose: a value under eight characters and an unquoted plain word,
+ * such as `DB_PASSWORD=root` and `PGPASSWORD=required`, which are mostly
+ * defaults and prose.
  */
 export const redactEnvironmentSecretAssignments = (
   input: string,
@@ -22,15 +29,20 @@ export const redactEnvironmentSecretAssignments = (
     ENVIRONMENT_ASSIGNMENT_PATTERN,
     (match, valueStart) => {
       const { name = '', quote = '', value = '' } = match.groups ?? {}
-      const context = { quoted: quote !== '', password: isPasswordLabel(name) }
+      const quoted = quote !== ''
+      const password = isPasswordVariableName(name)
+      const context = { quoted, password, delimited: quoted }
       const isSecret =
         isSecretVariableName(name) &&
         listValueReadings(value).some(
           (reading) =>
             reading.length >= 8 &&
-            hasTokenShape(reading) &&
             !reading.includes('://') &&
-            !isNonSecretValue(reading, context),
+            !isNonSecretValue(reading, context) &&
+            (hasTokenShape(reading) ||
+              // A comma that only ends a code line, as in `isNamedValueSecret`.
+              (password &&
+                isCredentialValue(trimTrailing(reading, ','), context))),
         )
       return isSecret ? valueStart : undefined
     },
