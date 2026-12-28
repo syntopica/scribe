@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-01476c49-e1d6-40ef-82a9-30fa9ad46496",
+  "title": "Update the size limit in the architecture decision record",
+  "state": "pending",
+  "category": "general",
+  "type": "docs",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The record still states a 64 MiB limit that the code no longer applies.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

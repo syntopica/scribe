@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-31e4cf86-e551-4546-8aa9-4afb76144231",
+  "title": "Keep older backups when the same archive is imported twice",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "A duplicate import can prune older backups, and archives with the same basename share one backup namespace.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

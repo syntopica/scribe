@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-70de76bf-4e29-45b6-80fe-d2b7ea9007f3",
+  "title": "Report an export of a missing or unreadable source as incomplete",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "An export of an absent source reports `complete: true` with 0 records, unreadable directories are skipped silently, and the walk stops at 50,000 files without saying so.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

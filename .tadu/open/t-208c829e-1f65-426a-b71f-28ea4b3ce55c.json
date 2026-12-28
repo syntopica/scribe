@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-208c829e-1f65-426a-b71f-28ea4b3ce55c",
+  "title": "Add a version flag and help for each subcommand",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Neither exists today.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}
