@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-31e4cf86-e551-4546-8aa9-4afb76144231",
   "title": "Keep older backups when the same archive is imported twice",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
@@ -11,5 +11,10 @@
   "notes": [
     "A duplicate import can prune older backups, and archives with the same basename share one backup namespace.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Keep older backups when the same archive is imported twice",
+  "evidence": [
+    "34fb4af on main; CONVERSATION_ARCHIVE_BACKUP_TEST.ts, failed before; check:ci passed"
   ]
 }

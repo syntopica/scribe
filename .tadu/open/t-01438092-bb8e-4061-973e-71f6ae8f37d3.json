@@ -9,7 +9,8 @@
   "kind": "task",
   "created": "2026-12-28",
   "notes": [
-    "Observed 2026-12-28: archive-index.sqlite3 holds record_json in both fragments and conversations, with no free pages. After a rebuild it was 82.5 GB for a 57 GB generation of 80,540 conversations, so each computer needs about 1.5 times the archive again for a cache."
+    "Observed 2026-12-28: archive-index.sqlite3 holds record_json in both fragments and conversations, with no free pages. After a rebuild it was 82.5 GB for a 57 GB generation of 80,540 conversations, so each computer needs about 1.5 times the archive again for a cache.",
+    "Left open: conversations.record_json duplicates single-fragment records, but fragments alone still hold a full copy of the generation, so a small state needs a redesign (fragments referring to segments) and a state schema bump that rebuilds every state."
   ],
   "done_when": [
     "the state of a rebuilt archive is a small fraction of the generation's size, and capture, export and the tests still pass"

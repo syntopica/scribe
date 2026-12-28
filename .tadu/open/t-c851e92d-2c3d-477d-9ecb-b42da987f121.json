@@ -9,7 +9,8 @@
   "kind": "task",
   "created": "2026-12-27",
   "notes": [
-    "2026-12-27: a mysql-family word earlier on the line hides a later sshpass from its own option pattern, and an escaped quote that spans lines ends the command before -p. Measured on 14,510 distinct real command lines of the archive: neither shape occurs, and none of the 13 values left looks like a generated password. Wait until the archive rewrite is verified: a changed redactor refuses its plan."
+    "2026-12-27: a mysql-family word earlier on the line hides a later sshpass from its own option pattern, and an escaped quote that spans lines ends the command before -p. Measured on 14,510 distinct real command lines of the archive: neither shape occurs, and none of the 13 values left looks like a generated password. Wait until the archive rewrite is verified: a changed redactor refuses its plan.",
+    "Left open: needs a redactor change, which this session was barred from making."
   ],
   "done_when": [
     "sshpass has its own command pattern and pass, a quoted value may span escaped line breaks within the length bound, and GLUED_SECRETS_TEST.ts covers both shapes."

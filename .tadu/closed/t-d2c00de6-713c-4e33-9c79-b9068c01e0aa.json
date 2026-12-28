@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d2c00de6-713c-4e33-9c79-b9068c01e0aa",
   "title": "Keep a pending mark that arrives while a delivery is acknowledged",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A test marks a conversation pending again between the comparison and the deletion, and the mark survives."
+  ],
+  "closed": "2026-12-28",
+  "result": "Keep a pending mark that arrives while a delivery is acknowledged",
+  "evidence": [
+    "1e79c24 on main; CONVERSATION_PENDING_DELIVERY_TEST.ts race case, failed before; check:ci passed"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a32cf626-ad68-453a-93b0-0a678284a107",
   "title": "Report when a capture stops at 50,000 files or cannot read a folder",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A capture over the limit or with an unreadable folder names it in its output; a test covers both."
+  ],
+  "closed": "2026-12-28",
+  "result": "Report when a capture stops at 50,000 files or cannot read a folder",
+  "evidence": [
+    "136c309 on main; CONVERSATION_DISCOVERY_PROBLEMS_TEST.ts; check:ci in pre-push passed"
   ]
 }
