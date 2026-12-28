@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fffff14a-e8a9-46ab-bd85-6d703ae1d8da",
   "title": "Redact MYSQL_PWD and short or digitless passwords in environment assignments",
-  "state": "pending",
+  "state": "done",
   "category": "event-classification",
   "type": "bug",
   "priority": "normal",
@@ -16,5 +16,10 @@
   "done_when": [
     "A test shows MYSQL_PWD values are replaced while PWD and OLDPWD stay",
     "Short and digitless values of password-named variables are either replaced or documented as kept"
+  ],
+  "closed": "2026-12-28",
+  "result": "Redact MYSQL_PWD and short or digitless passwords in environment assignments",
+  "evidence": [
+    "ENVIRONMENT_PASSWORDS_TEST.ts: MYSQL_PWD values are replaced and PWD and OLDPWD stay; values under eight characters and unquoted plain words are documented as kept in redactEnvironmentSecretAssignments. Full gate: 692 tests pass."
   ]
 }
