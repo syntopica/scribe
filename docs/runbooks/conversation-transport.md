@@ -137,13 +137,15 @@ not scan imported text for credentials again.
 **An applied import can delete older backups.** Before replacing an existing
 archive, Scribe creates a timestamped backup with mode `0600`. After replacement
 it removes older files that match the same archive's automatic backup name and
-timestamp format. This also happens on a duplicate import. Keep any long-term
-copies under different names or in a separate directory.
+timestamp format. An import that adds nothing writes no archive and no backup,
+and removes none. Keep any long-term copies under different names or in a
+separate directory.
 
 Backups default to the archive's directory. Set `--backup-dir` to put them
 elsewhere, even on another volume. Scribe creates the directory if needed and
-prunes only there. Avoid sharing one backup directory between archives with
-identical file names.
+prunes only there. In such a directory the backup name also carries a digest of
+the archive's folder, so archives with identical file names keep their own.
+Backups made there by an earlier version are no longer pruned.
 
 ## Render Markdown
 

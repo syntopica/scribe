@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { promises as fs } from 'node:fs'
 import { basename, join } from 'node:path'
 import test from 'node:test'
+import { conversationArchiveBackupPrefix } from './conversationArchiveBackupPrefix'
 import { createArchiveRecord } from './fixtures/createArchiveRecord'
 import { createConversationScratchDirectory } from './fixtures/createConversationScratchDirectory'
 import { importConversationExport } from './importConversationExport'
@@ -45,6 +46,20 @@ void test('a successful apply keeps one backup and prunes the older ones', async
   for (const path of neighbours) await fs.access(path)
   await fs.access(first.backup ?? '')
 
+  // The same input again changes nothing, so the backup of what came before
+  // the first import stays.
+  const again = await importConversationExport({
+    input,
+    archive,
+    apply: true,
+    now: new Date('2026-09-09T10:02:00Z'),
+  })
+  assert.equal(again.ok, true)
+  assert.equal(again.backup, undefined)
+  assert.equal(again.prunedBackups, undefined)
+  await fs.access(first.backup ?? '')
+
+  await writeConversationExport([createArchiveRecord('c')], input)
   const second = await importConversationExport({
     input,
     archive,
@@ -105,10 +120,8 @@ void test('a backup directory receives the backup and the prune, and unrelated f
   const beside = join(root, 'archive.jsonl.backup-2026-09-04T12-36-00-000Z')
   await fs.writeFile(beside, '')
   await fs.mkdir(backupDirectory, { recursive: true })
-  const stale = join(
-    backupDirectory,
-    'archive.jsonl.backup-2026-09-04T13-20-00-000Z',
-  )
+  const prefix = conversationArchiveBackupPrefix(archive, backupDirectory)
+  const stale = `${prefix}2026-09-04T13-20-00-000Z`
   const unrelated = [
     join(backupDirectory, 'notes.txt'),
     join(backupDirectory, 'archive.jsonl.backup-recovered.jsonl'),
@@ -124,9 +137,14 @@ void test('a backup directory receives the backup and the prune, and unrelated f
     backupDirectory,
   })
   assert.equal(result.ok, true)
-  assert.equal(
-    result.backup,
-    join(backupDirectory, 'archive.jsonl.backup-2026-09-09T10-00-00-000Z'),
+  assert.equal(result.backup, `${prefix}2026-09-09T10-00-00-000Z`)
+  // An archive of the same name elsewhere has its own backups there.
+  assert.notEqual(
+    conversationArchiveBackupPrefix(
+      join(root, 'second', 'archive.jsonl'),
+      backupDirectory,
+    ),
+    prefix,
   )
   assert.deepEqual(result.prunedBackups, [stale])
   await fs.access(result.backup ?? '')

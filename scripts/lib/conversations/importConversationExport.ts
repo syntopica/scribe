@@ -32,6 +32,8 @@ export const importConversationExport = async (options: {
   // What either side had to leave out is still missing from the merge. Written
   // back as complete, the archive would let a reader delete those conversations.
   const skipped = new Set<string>()
+  // How many skips the archive already declares; unset when there is none yet.
+  let archivedSkips: number | undefined
   try {
     // Captured before the merge and verified after it. An import reads the
     // archive, merges for as long as that takes, then writes the result back;
@@ -53,6 +55,7 @@ export const importConversationExport = async (options: {
         }
       }
       for (const entry of existing.manifest?.skipped ?? []) skipped.add(entry)
+      archivedSkips = skipped.size
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
@@ -80,7 +83,13 @@ export const importConversationExport = async (options: {
     let backup: string | undefined
     let prunedBackups: string[] = []
     let removedTemporaries: string[] = []
-    if (options.apply) {
+    // Publishing an unchanged archive would back up the same content again and
+    // prune the one backup that still holds the generation before it.
+    const unchanged =
+      changes.added === 0 &&
+      changes.updated === 0 &&
+      skipped.size === archivedSkips
+    if (options.apply && !unchanged) {
       await withArchiveWriteLock(
         options.archive,
         async () => {

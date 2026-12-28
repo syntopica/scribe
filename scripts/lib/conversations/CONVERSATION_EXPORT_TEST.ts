@@ -147,8 +147,21 @@ void test('imports are dry-run by default and back up an existing archive on app
     now: new Date('2026-08-19T10:02:00Z'),
   })
   assert.equal(second.duplicates, 1)
-  assert.notEqual(second.backup, undefined)
-  await fs.access(second.backup ?? '')
+  assert.equal(second.backup, undefined)
+
+  await writeConversationExport(
+    [record, { ...record, id: 'another' }],
+    input,
+    new Date('2026-08-19T10:00:00Z'),
+  )
+  const third = await importConversationExport({
+    input,
+    archive,
+    apply: true,
+    now: new Date('2026-08-19T10:03:00Z'),
+  })
+  assert.equal(third.added, 1)
+  await fs.access(third.backup ?? '')
 })
 
 void test('an export never carries records older than the manifest that covers them', async (context) => {

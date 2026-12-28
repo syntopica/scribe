@@ -26,6 +26,10 @@ release.
 
 ### Fixed
 
+- Importing the same export twice no longer replaces the backup of what came
+  before with a copy of the current archive.
+- Archives with the same file name no longer prune each other's backups in a
+  shared `--backup-dir`. Backups made there by an earlier version stay.
 - `export --source` no longer reports `complete: true` for a source with nothing
   to read on this computer: it is listed in `skipped`.
 - A folder that cannot be read, or a root cut at 50,000 files, is listed in

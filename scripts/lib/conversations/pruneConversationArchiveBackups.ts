@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { conversationArchiveBackupPrefix } from './conversationArchiveBackupPrefix'
 
 /**
  * Remove every backup of the archive except the one just written.
@@ -18,8 +19,9 @@ export const pruneConversationArchiveBackups = async (
   keep: string,
   backupDirectory?: string,
 ) => {
-  const directory = backupDirectory ?? dirname(archive)
-  const prefix = `${basename(archive)}.backup-`
+  const backups = conversationArchiveBackupPrefix(archive, backupDirectory)
+  const directory = dirname(backups)
+  const prefix = basename(backups)
   // The exact shape `backupConversationArchive` writes: an ISO stamp with its
   // separators replaced. A prefix match alone would also take a hand-named
   // `archive.jsonl.backup-recovered.jsonl` beside it.
