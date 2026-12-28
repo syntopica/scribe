@@ -12,8 +12,9 @@ export const isPasswordFlagMention = (match: RegExpExecArray) => {
   const after = input.slice(start, start + JUDGED_VALUE_MAX_LENGTH)
   return (
     after.startsWith('--') ||
+    /^is (?:required|optional|deprecated|missing|invalid)\b/u.test(after) ||
     (/\bthe[ \t]+$/iu.test(before) &&
-      /^(?:flag|option|argument)\b/u.test(after)) ||
+      /^(?:flag|option|argument|parameter)\b/u.test(after)) ||
     (/\b(?:use|provide|pass|supply|set)[ \t]+$/iu.test(before) &&
       /^(?:to|in|for|when|instead|with)\s/u.test(after))
   )

@@ -37,8 +37,21 @@ for (const [before, after] of [
   })
 
 void test('password literals that resemble other fields stay protected', () => {
-  for (const value of ['Q' + '5'.repeat(16), '1Password', ',', 'option', 'to'])
-    for (const prefix of ['PGPASSWORD=', 'tool --password '])
+  for (const value of [
+    'Q' + '5'.repeat(16),
+    '1Password',
+    ',',
+    'option',
+    'to',
+    'q7[xyz',
+    'q7(xyz',
+    'q7[xyz]',
+  ])
+    for (const prefix of [
+      'PGPASSWORD=',
+      'tool --password ',
+      'tool --password=',
+    ])
       assert.equal(
         redactSensitiveText(prefix + value).text,
         prefix + '[REDACTED:secret]',
@@ -60,6 +73,21 @@ for (const name of ['MYSQL_PWD', 'PGPASSWORD', 'DB_PASSWORD'])
       assert.equal(text, `export ${name}=[REDACTED:secret] next`)
       assert.equal(redactSensitiveText(text).text, text)
     })
+
+void test('a quoted password outside a named label goes whole', () => {
+  for (const value of [
+    'abc tail',
+    ' abc tail',
+    String.raw`abc \"inner\" tail`,
+    '/abc tail',
+  ]) {
+    const source = `-PGPASSWORD="${value}" next`
+    const expected = '-PGPASSWORD="[REDACTED:secret]" next'
+    assert.equal(redactEnvironmentSecretAssignments(source).text, expected)
+    assert.equal(redactSensitiveText(source).text, expected)
+    assert.equal(redactSensitiveText(expected).text, expected)
+  }
+})
 
 void test('a quoted password flag is read before generic assignments', () => {
   const source = `tool --password="${'q'.repeat(12)} tail" --next`
@@ -95,6 +123,15 @@ for (const text of [
   'MYSQL_PWD=$DB_PASS',
   'DB_PASSWORD = config.env.DB_PASSWORD,',
   'PGPASSWORD=op://Vault/Item/password',
+  '-PGPASSWORD="op://Sample Vault/Item/password"',
+  '-PGPASSWORD="$DB_PASS"',
+  ['PGPASSWORD', 'process.argv[3]'].join('='),
+  'PGPASSWORD=getpass()',
+  ['PGPASSWORD', "os.getenv('PGPASSWORD').strip()"].join('='),
+  ['DB_PASSWORD', 'process.argv[3].trim()'].join('='),
+  'PGPASSWORD=[REDACTED:token]',
+  ['DB_PASSWORD', '[HOME]/vault'].join('='),
+  ['PGPASSWORD', 'os.environ["DB_PASSWORD"]'].join('='),
   'MYSQL_PWD="${DB_PASS}"',
   'DB_PASSWORD=$(op read op://Vault/Item/password)',
   'DB_PASSWORD=<your-password>',
@@ -109,6 +146,8 @@ for (const text of [
   'tool --password --verbose',
   'tool --password-file secrets1.txt --password-stdin',
   'Pass the --password option to the command.',
+  'The --password parameter is required.',
+  'tool --password is required.',
   'Use --password to log in.',
   'Provide --password in the command.',
   'The password rotation policy changed.',

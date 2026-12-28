@@ -8,6 +8,7 @@ import { isPasswordVariableName } from './isPasswordVariableName'
 import { isSecretVariableName } from './isSecretVariableName'
 import { listValueReadings } from './listValueReadings'
 import { redactMatchedValues } from './redactMatchedValues'
+import { redactedValueEnd } from './redactedValueEnd'
 import type { RedactedText } from './types/RedactedText'
 
 /**
@@ -29,11 +30,15 @@ export const redactEnvironmentSecretAssignments = (
       const { name = '', quote = '', value = '' } = match.groups ?? {}
       if (!isSecretVariableName(name)) return undefined
       const quoted = quote !== ''
-      if (isPasswordVariableName(name))
-        return !value.includes('://') &&
-          isPasswordLiteral(input, value, quoted, valueStart + value.length)
-          ? valueStart
-          : undefined
+      if (isPasswordVariableName(name)) {
+        const end = redactedValueEnd(input, valueStart, {
+          quote: quoted ? quote : undefined,
+          unquoted: UNQUOTED_VALUE_PATTERN,
+          isSecret: (token, enclosed, right) =>
+            isPasswordLiteral(input, token, enclosed, right),
+        })
+        return end === undefined ? undefined : [valueStart, end]
+      }
       const password = isPasswordLabel(name)
       const context = { quoted, password, delimited: quoted }
       const isSecret = listValueReadings(value).some(
@@ -43,7 +48,7 @@ export const redactEnvironmentSecretAssignments = (
           !isNonSecretValue(reading, context) &&
           hasTokenShape(reading),
       )
-      return isSecret ? valueStart : undefined
+      return isSecret ? [valueStart] : undefined
     },
     UNQUOTED_VALUE_PATTERN,
   )

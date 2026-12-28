@@ -21,7 +21,12 @@
     "- Was done, closed 2026-12-28.",
     "- Result: Redact MYSQL_PWD and short or digitless passwords in environment assignments",
     "- Evidence: ENVIRONMENT_PASSWORDS_TEST.ts: MYSQL_PWD values are replaced and PWD and OLDPWD stay; values under eight characters and unquoted plain words are documented as kept in redactEnvironmentSecretAssignments. Full gate: 692 tests pass.",
-    "A synthetic quoted --password= argument with a leading word of eight characters or more left its trailing words visible. The generic assignment reader must defer the whole argument to the flag reader."
+    "A synthetic quoted --password= argument with a leading word of eight characters or more left its trailing words visible. The generic assignment reader must defer the whole argument to the flag reader.",
+    "",
+    "Reopened 2026-12-28: Review reproduced an unmatched opening bracket bypass, a quoted suffix in the fallback environment reader, and loss of text from a help sentence. Add regression tests for all three and preserve references.",
+    "- Was done, closed 2026-12-28.",
+    "- Result: Redact MYSQL_PWD and short or digitless passwords in environment assignments",
+    "- Evidence: ENVIRONMENT_PASSWORDS_TEST.ts passed all 73 cases, including lengths 1 through 64 for 3 variables and 2 flag forms, quoted tails, idempotence, references, masks, directories and prose. pnpm check passed all 747 tests including coverage thresholds. New rules are in the redactor fingerprint. No existing archive was rewritten."
   ],
   "done_when": [
     "A test shows MYSQL_PWD values are replaced while PWD and OLDPWD stay",
@@ -30,6 +35,6 @@
   "closed": "2026-12-28",
   "result": "Redact MYSQL_PWD and short or digitless passwords in environment assignments",
   "evidence": [
-    "ENVIRONMENT_PASSWORDS_TEST.ts passed all 73 cases, including lengths 1 through 64 for 3 variables and 2 flag forms, quoted tails, idempotence, references, masks, directories and prose. pnpm check passed all 747 tests including coverage thresholds. New rules are in the redactor fingerprint. No existing archive was rewritten."
+    "Review regressions now covered in 85 focused tests. Unmatched brackets in literals are masked, fallback environment assignments use the full quoted value, and chained code references, existing markers and help phrases survive. pnpm check passed 759 tests and coverage thresholds. Only subsequent exports use this policy."
   ]
 }
