@@ -21,6 +21,15 @@ export const redactAssignedSecrets = (input: string): RedactedText => {
       pattern,
       (match, valueStart) => {
         const { prefix = '', value = '' } = match.groups ?? {}
+        // Leave --password= to the flag reader. Splitting at whitespace here
+        // would discard the opening quote and expose the rest of the value.
+        if (
+          prefix.toLowerCase() === 'password=' &&
+          /(?<![\p{L}\p{N}_-])--$/u.test(
+            match.input.slice(Math.max(0, match.index - 3), match.index),
+          )
+        )
+          return undefined
         const quoted =
           /["']/u.test(match.input.charAt(valueStart - 1)) ||
           value.startsWith('`')

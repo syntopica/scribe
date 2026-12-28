@@ -5,21 +5,31 @@
   "state": "done",
   "category": "event-classification",
   "type": "bug",
-  "priority": "normal",
+  "priority": "high",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:protect"
+  ],
   "notes": [
     "isSecretVariableName has no segment for MYSQL_PWD (the variable MySQL reads), so its value stays in the archive. PWD alone and OLDPWD are directories and must stay.",
     "redactEnvironmentSecretAssignments keeps any value under eight characters or without digits, even when the variable is named as a password, such as PGPASSWORD.",
-    "atrium fixed the MYSQL_PWD half in its own redactor on 2026-12-28 and has the other half filed. A redactor change alters the redaction fingerprint, so archived records may be sent again on the next sync."
+    "atrium fixed the MYSQL_PWD half in its own redactor on 2026-12-28 and has the other half filed. A redactor change alters the redaction fingerprint, so archived records may be sent again on the next sync.",
+    "",
+    "Reopened 2026-12-28: The approved audit now requires masking even single-character or plain word literals in explicit password variables and flags. The previous resolution documented the gap.",
+    "- Was done, closed 2026-12-28.",
+    "- Result: Redact MYSQL_PWD and short or digitless passwords in environment assignments",
+    "- Evidence: ENVIRONMENT_PASSWORDS_TEST.ts: MYSQL_PWD values are replaced and PWD and OLDPWD stay; values under eight characters and unquoted plain words are documented as kept in redactEnvironmentSecretAssignments. Full gate: 692 tests pass.",
+    "A synthetic quoted --password= argument with a leading word of eight characters or more left its trailing words visible. The generic assignment reader must defer the whole argument to the flag reader."
   ],
   "done_when": [
     "A test shows MYSQL_PWD values are replaced while PWD and OLDPWD stay",
-    "Short and digitless values of password-named variables are either replaced or documented as kept"
+    "Explicit environment and password flag literals are replaced for lengths 1 through 64, including digitless values. References, placeholders and non-value flags remain intact."
   ],
   "closed": "2026-12-28",
   "result": "Redact MYSQL_PWD and short or digitless passwords in environment assignments",
   "evidence": [
-    "ENVIRONMENT_PASSWORDS_TEST.ts: MYSQL_PWD values are replaced and PWD and OLDPWD stay; values under eight characters and unquoted plain words are documented as kept in redactEnvironmentSecretAssignments. Full gate: 692 tests pass."
+    "ENVIRONMENT_PASSWORDS_TEST.ts passed all 73 cases, including lengths 1 through 64 for 3 variables and 2 flag forms, quoted tails, idempotence, references, masks, directories and prose. pnpm check passed all 747 tests including coverage thresholds. New rules are in the redactor fingerprint. No existing archive was rewritten."
   ]
 }

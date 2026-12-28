@@ -4,4 +4,5 @@
  * folders.
  */
 export const isPasswordVariableName = (name: string) =>
-  /^[A-Z][A-Z0-9_]*(?:PASSWORD|PASSWD|(?<!^OLD)_PWD)$/u.test(name)
+  name !== 'OLD_PWD' &&
+  /^(?:[A-Z][A-Z0-9_]*(?:PASSWORD|PASSWD|_PWD)|PASSWORD|PASSWD)$/u.test(name)

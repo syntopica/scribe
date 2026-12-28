@@ -3,6 +3,8 @@ import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { isCredentialValue } from './isCredentialValue'
 import { isIdentifierUnderKey } from './isIdentifierUnderKey'
 import { isPasswordLabel } from './isPasswordLabel'
+import { isPasswordLiteral } from './isPasswordLiteral'
+import { isPasswordVariableName } from './isPasswordVariableName'
 import { isUpperCaseText } from './isUpperCaseText'
 import { matchEndAt } from './matchEndAt'
 import { redactAtriumKeys } from './redactAtriumKeys'
@@ -23,6 +25,11 @@ export const isNamedValueSecret = (
   // A bare Atrium key keeps its own marker, whatever encoding precedes it.
   if (!quoted && redactAtriumKeys(value).redactions > 0) return false
   if (isIdentifierUnderKey(label, trimTrailing(value, '.,;:'))) return false
+  if (
+    separator === '=' &&
+    isPasswordVariableName(label.split(' ').at(-1) ?? '')
+  )
+    return isPasswordLiteral(line, value, quoted, end)
   const password = isPasswordLabel(label)
   const isLeftByEnvironmentRule =
     password ||

@@ -10,6 +10,6 @@ import { UNQUOTED_VALUE_CHARACTER } from './UNQUOTED_VALUE_CHARACTER'
  */
 export const ENVIRONMENT_ASSIGNMENT_PATTERN = new RegExp(
   String.raw`(?<![\p{L}\p{N}_])(?<name>[A-Z][A-Z0-9_]*) ?= ?(?<quote>["']?)` +
-    String.raw`(?<value>(?!\[REDACTED:)(?![$/~.<{(])${UNQUOTED_VALUE_CHARACTER}{8,${String(JUDGED_VALUE_MAX_LENGTH)}})`,
+    String.raw`(?<value>(?!\[REDACTED:)(?![$/~.<{(])${UNQUOTED_VALUE_CHARACTER}{1,${String(JUDGED_VALUE_MAX_LENGTH)}})`,
   'gu',
 )

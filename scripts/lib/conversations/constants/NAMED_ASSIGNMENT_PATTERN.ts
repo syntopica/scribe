@@ -9,7 +9,7 @@ export const NAMED_ASSIGNMENT_PATTERN = new RegExp(
     String.raw`(?<![\p{L}\p{N}_-])`,
     String.raw`(?<label>[\p{L}_][\p{L}\p{N}_-]{0,4096}(?: [\p{L}_][\p{L}\p{N}_-]{0,4096}){0,4})`,
     String.raw`(?:\*\*|\\*["'${'`'}])?[ \t]*`,
-    String.raw`(?<separator>:=|=>|==|=|:(?!:))(?:\*\*)?[ \t]*`,
+    String.raw`(?<separator>:=|=>|==|=|:(?!:))(?:\*\*(?!\*))?[ \t]*`,
     String.raw`(?<quote>\\*["'${'`'}])?`,
   ].join(''),
   'gu',

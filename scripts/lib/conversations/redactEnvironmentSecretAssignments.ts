@@ -1,13 +1,13 @@
 import { ENVIRONMENT_ASSIGNMENT_PATTERN } from './constants/ENVIRONMENT_ASSIGNMENT_PATTERN'
 import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
 import { hasTokenShape } from './hasTokenShape'
-import { isCredentialValue } from './isCredentialValue'
 import { isNonSecretValue } from './isNonSecretValue'
 import { isPasswordLabel } from './isPasswordLabel'
+import { isPasswordLiteral } from './isPasswordLiteral'
+import { isPasswordVariableName } from './isPasswordVariableName'
 import { isSecretVariableName } from './isSecretVariableName'
 import { listValueReadings } from './listValueReadings'
 import { redactMatchedValues } from './redactMatchedValues'
-import { trimTrailing } from './trimTrailing'
 import type { RedactedText } from './types/RedactedText'
 
 /**
@@ -16,10 +16,8 @@ import type { RedactedText } from './types/RedactedText'
  * `STOP_KEY = "Escape"` is a key binding and stays, and a URL is where a
  * credential goes, not one, as a code expression says how one is made.
  *
- * A password needs no token shape, only what `isCredentialValue` asks of one.
- * Kept on purpose: a value under eight characters, such as `DB_PASSWORD=root`,
- * mostly a default, and an unquoted plain word with text after it, mostly
- * prose. Alone on its line that word is `redactNamedSecrets`' to hide.
+ * Password assignments need no token shape, including ones outside the
+ * named-label grammar.
  */
 export const redactEnvironmentSecretAssignments = (
   input: string,
@@ -29,21 +27,22 @@ export const redactEnvironmentSecretAssignments = (
     ENVIRONMENT_ASSIGNMENT_PATTERN,
     (match, valueStart) => {
       const { name = '', quote = '', value = '' } = match.groups ?? {}
+      if (!isSecretVariableName(name)) return undefined
       const quoted = quote !== ''
+      if (isPasswordVariableName(name))
+        return !value.includes('://') &&
+          isPasswordLiteral(input, value, quoted, valueStart + value.length)
+          ? valueStart
+          : undefined
       const password = isPasswordLabel(name)
       const context = { quoted, password, delimited: quoted }
-      const isSecret =
-        isSecretVariableName(name) &&
-        listValueReadings(value).some(
-          (reading) =>
-            reading.length >= 8 &&
-            !reading.includes('://') &&
-            !isNonSecretValue(reading, context) &&
-            (hasTokenShape(reading) ||
-              // A comma that only ends a code line, as in `isNamedValueSecret`.
-              (password &&
-                isCredentialValue(trimTrailing(reading, ','), context))),
-        )
+      const isSecret = listValueReadings(value).some(
+        (reading) =>
+          reading.length >= 8 &&
+          !reading.includes('://') &&
+          !isNonSecretValue(reading, context) &&
+          hasTokenShape(reading),
+      )
       return isSecret ? valueStart : undefined
     },
     UNQUOTED_VALUE_PATTERN,
