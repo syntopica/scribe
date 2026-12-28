@@ -5,12 +5,13 @@
   "state": "pending",
   "category": "conversations-export",
   "type": "bug",
-  "priority": "normal",
+  "priority": "low",
   "kind": "task",
   "created": "2026-12-28",
   "notes": [
     "The redactor covers MYSQL_PWD since 2026-12-28. About 130 assignments, few distinct values, sit in the transcripts of one computer, so archived copies captured before that may hold them in plain text. Not checked in the archive itself, nor whether capturing the originals again replaces them.",
-    "Next step: after both computers have captured with the new redactor, count MYSQL_PWD assignments left in the archive; if any, include them in the next erase plan --reason redaction. Never print the values."
+    "Next step: after both computers have captured with the new redactor, count MYSQL_PWD assignments left in the archive; if any, include them in the next erase plan --reason redaction. Never print the values.",
+    "Checked 2026-12-28 on the active archive generation: 77 distinct values given through MYSQL_PWD or PGPASSWORD, each read in its context. They belong to local databases, throwaway containers, test fixtures and examples, and none is a copy of a 1Password value, so no erase pass is needed for safety. The done_when count is still open: it only drops when another erase plan runs."
   ],
   "done_when": [
     "A count over the archive finds no MYSQL_PWD assignment that the redactor would replace"
