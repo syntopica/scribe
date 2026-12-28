@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-6d23a152-bb05-41b1-b417-8bdbe5ee5c5a",
+  "title": "Keep the input of Claude Code tool calls in the archive",
+  "state": "pending",
+  "category": "event-classification",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Observation (2026-12-28): extractConversationObjectText reads only CONVERSATION_TEXT_KEYS inside a tool_use input, so command, file_path, old_string and new_string are dropped. The archived event keeps 'tool: <Name>' and any key on the list, such as content or prompt. The commands and edits of a session therefore exist only in the original transcript.",
+    "Smallest next step: add a fixture with a Bash and an Edit tool_use and make the extractor keep their input, through the same redaction as the rest. Decide then whether old sessions are captured again from the original files."
+  ],
+  "done_when": [
+    "A test shows that a Bash command and an Edit's old and new text reach the archived event, redacted."
+  ]
+}
