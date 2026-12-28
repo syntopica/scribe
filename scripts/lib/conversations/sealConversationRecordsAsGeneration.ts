@@ -78,6 +78,8 @@ export const sealConversationRecordsAsGeneration = async (
             // A spooled record may be as large as the segment line it came from.
             MAX_CONVERSATION_SEGMENT_LINE_BYTES,
           )
+          // Keeping read buckets would need disk for a second copy of the corpus.
+          await fs.rm(path)
           if (fragments.length === 0) continue
           yield serializeConversationSegment({
             fragments,
