@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-5209ba54-3d42-41bf-af08-4f1d6edb4633",
+  "title": "Replace the MYSQL_PWD values already stored in the conversation archive",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The redactor covers MYSQL_PWD since 2026-12-28. About 130 assignments, few distinct values, sit in the transcripts of one computer, so archived copies captured before that may hold them in plain text. Not checked in the archive itself, nor whether capturing the originals again replaces them.",
+    "Next step: after both computers have captured with the new redactor, count MYSQL_PWD assignments left in the archive; if any, include them in the next erase plan --reason redaction. Never print the values."
+  ],
+  "done_when": [
+    "A count over the archive finds no MYSQL_PWD assignment that the redactor would replace"
+  ]
+}
