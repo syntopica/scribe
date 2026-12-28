@@ -26,6 +26,8 @@ release.
 
 ### Fixed
 
+- Acknowledging a delivery no longer removes a pending mark that a sync or
+  capture wrote while the slice was being compared.
 - Importing the same export twice no longer replaces the backup of what came
   before with a copy of the current archive.
 - Archives with the same file name no longer prune each other's backups in a

@@ -1,3 +1,4 @@
+import { hashText } from './hashText'
 import { openConversationSegmentState } from './openConversationSegmentState'
 import { streamConversationExport } from './streamConversationExport'
 import type { AcknowledgeConversationSliceOptions } from './types/AcknowledgeConversationSliceOptions'
@@ -18,7 +19,7 @@ export const acknowledgeConversationSlice = async (
   const { state } = await openConversationSegmentState(options)
   try {
     const pending = new Set(state.pendingDeliveries())
-    const delivered: string[] = []
+    const delivered = new Map<string, string>()
     const stale: string[] = []
     const streamed = await streamConversationExport(options.slice, (record) => {
       if (!pending.has(record.id)) return
@@ -27,7 +28,7 @@ export const acknowledgeConversationSlice = async (
         current !== undefined &&
         JSON.stringify(upgradeConversationRecord(current)) ===
           JSON.stringify(upgradeConversationRecord(record))
-      if (matches) delivered.push(record.id)
+      if (matches) delivered.set(record.id, hashText(JSON.stringify(current)))
       else stale.push(record.id)
     })
     if (streamed.errors.length > 0) {
@@ -35,9 +36,9 @@ export const acknowledgeConversationSlice = async (
         `the slice is not a readable export: ${streamed.errors.join('; ')}`,
       )
     }
-    state.clearPendingDeliveries(delivered)
+    const acknowledged = state.clearSatisfiedDeliveries(delivered)
     return {
-      acknowledged: delivered.toSorted((left, right) =>
+      acknowledged: acknowledged.toSorted((left, right) =>
         left.localeCompare(right),
       ),
       stillPending: state.pendingDeliveries(),

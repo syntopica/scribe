@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { acknowledgeConversationSlice } from './acknowledgeConversationSlice'
+import { ConversationArchiveState } from './ConversationArchiveState'
 import { exportMaterializedConversationArchive } from './exportMaterializedConversationArchive'
 import { exportPendingConversationSlice } from './exportPendingConversationSlice'
 import { createConversationFragment } from './fixtures/createConversationFragment'
@@ -76,6 +77,58 @@ void test('a conversation that changed after its slice was written stays pending
   const acked = await acknowledgeConversationSlice({ ...store, slice })
   assert.deepEqual(acked.acknowledged, [])
   assert.deepEqual(acked.stale, ['a'])
+  assert.deepEqual(acked.stillPending, ['a'])
+})
+
+void test('a mark set again between comparison and deletion survives', async (context) => {
+  const archive = await seedConversationSegmentArchive(context, [
+    createConversationFragment({ id: 'a', events: 1 }),
+  ])
+  const store = { root: archive.root, statePath: archive.statePath }
+  const slice = join(archive.root, '..', `${String(process.pid)}-race.jsonl`)
+  context.after(async () => fs.rm(slice, { force: true }))
+  await exportPendingConversationSlice({
+    ...store,
+    output: slice,
+    now: new Date('2026-10-11T12:00:00.000Z'),
+  })
+
+  // A second process stores a longer revision right after `a` is compared.
+  const original = Object.getOwnPropertyDescriptor(
+    ConversationArchiveState.prototype,
+    'conversation',
+  )?.value as ConversationArchiveState['conversation']
+  let raced = false
+  context.mock.method(
+    ConversationArchiveState.prototype,
+    'conversation',
+    function (this: ConversationArchiveState, id: string) {
+      const compared = original.call(this, id)
+      if (!raced) {
+        raced = true
+        const other = new ConversationArchiveState(archive.statePath)
+        const record = createConversationFragment({ id: 'a', events: 3 })
+        other.addSegment({
+          sha256: 'raced-segment',
+          createdAt: '2026-10-11T12:00:01.000Z',
+          entries: [
+            {
+              kind: 'conversation-fragment',
+              conversationId: 'a',
+              fragmentSha256: 'raced-fragment',
+              record,
+            },
+          ],
+        })
+        other.close()
+      }
+      return compared
+    },
+  )
+
+  const acked = await acknowledgeConversationSlice({ ...store, slice })
+  assert.equal(raced, true)
+  assert.deepEqual(acked.acknowledged, [])
   assert.deepEqual(acked.stillPending, ['a'])
 })
 

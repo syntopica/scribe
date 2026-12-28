@@ -407,6 +407,37 @@ export class ConversationArchiveState {
     })
   }
 
+  /**
+   * Clear the marks of deliveries that carried the record still materialized,
+   * told by its digest. Comparison and deletion share one write transaction: a
+   * sync that marks a conversation pending again drops its record, so a mark it
+   * wrote after the slice was read is kept.
+   */
+  clearSatisfiedDeliveries(digests: Map<string, string>) {
+    const current = this.#database.prepare(
+      'SELECT record_json FROM conversations WHERE id = ?',
+    )
+    const remove = this.#database.prepare(
+      'DELETE FROM pending_deliveries WHERE conversation_id = ?',
+    )
+    const cleared: string[] = []
+    this.#database.exec('BEGIN IMMEDIATE')
+    try {
+      for (const [id, digest] of digests) {
+        const row = current.get(id)
+        if (row === undefined) continue
+        if (hashText(String(row['record_json'])) !== digest) continue
+        remove.run(id)
+        cleared.push(id)
+      }
+      this.#database.exec('COMMIT')
+    } catch (error) {
+      this.#database.exec('ROLLBACK')
+      throw error
+    }
+    return cleared
+  }
+
   counts() {
     const count = (table: string) => {
       const row = this.#database
