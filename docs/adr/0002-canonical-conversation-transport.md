@@ -64,8 +64,9 @@ does not implement the parser or the archive format.
   sidecars, caches, logs, MCP state, or tool-result spill files.
 - Redact private keys, bearer tokens, common provider tokens, assigned secrets,
   AWS access key IDs, and URL userinfo before serialization.
-- Refuse files larger than 64 MiB, invalid schemas, hash mismatches, and
-  traversal paths.
+- Refuse records larger than 64 MiB, invalid schemas, hash mismatches, and
+  traversal paths. The limit is per record: large Cursor databases and JSONL
+  files are streamed.
 - Write exports, archives, and backups with mode `0600`; use atomic rename for
   completed exports.
 - Refuse to replace an export unless the caller passes `--force`; never replace
