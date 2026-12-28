@@ -3,7 +3,7 @@ import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
 import { hasTokenShape } from './hasTokenShape'
 import { isCredentialValue } from './isCredentialValue'
 import { isNonSecretValue } from './isNonSecretValue'
-import { isPasswordVariableName } from './isPasswordVariableName'
+import { isPasswordLabel } from './isPasswordLabel'
 import { isSecretVariableName } from './isSecretVariableName'
 import { listValueReadings } from './listValueReadings'
 import { redactMatchedValues } from './redactMatchedValues'
@@ -17,9 +17,9 @@ import type { RedactedText } from './types/RedactedText'
  * credential goes, not one, as a code expression says how one is made.
  *
  * A password needs no token shape, only what `isCredentialValue` asks of one.
- * Kept on purpose: a value under eight characters and an unquoted plain word,
- * such as `DB_PASSWORD=root` and `PGPASSWORD=required`, which are mostly
- * defaults and prose.
+ * Kept on purpose: a value under eight characters, such as `DB_PASSWORD=root`,
+ * mostly a default, and an unquoted plain word with text after it, mostly
+ * prose. Alone on its line that word is `redactNamedSecrets`' to hide.
  */
 export const redactEnvironmentSecretAssignments = (
   input: string,
@@ -30,7 +30,7 @@ export const redactEnvironmentSecretAssignments = (
     (match, valueStart) => {
       const { name = '', quote = '', value = '' } = match.groups ?? {}
       const quoted = quote !== ''
-      const password = isPasswordVariableName(name)
+      const password = isPasswordLabel(name)
       const context = { quoted, password, delimited: quoted }
       const isSecret =
         isSecretVariableName(name) &&

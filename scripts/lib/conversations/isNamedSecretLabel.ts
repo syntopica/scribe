@@ -1,5 +1,6 @@
 import { CREDENTIAL_LABEL_SUFFIXES } from './constants/CREDENTIAL_LABEL_SUFFIXES'
 import { isInlineSecretLabel } from './isInlineSecretLabel'
+import { isPasswordVariableName } from './isPasswordVariableName'
 import { isSecretTableLabel } from './isSecretTableLabel'
 import { splitNameWords } from './splitNameWords'
 
@@ -13,6 +14,7 @@ import { splitNameWords } from './splitNameWords'
 export const isNamedSecretLabel = (label: string) => {
   const tokens = label.split(/\s+/u).filter(Boolean)
   const name = tokens.at(-1) ?? ''
+  if (isPasswordVariableName(name)) return true
   if (tokens.length > 1 && !/[_-]|^[a-z]+[A-Z]/u.test(name))
     return isInlineSecretLabel(label)
   const words = splitNameWords(name).slice(-5)

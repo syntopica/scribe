@@ -63,8 +63,9 @@ release.
 - `curl -u` with an empty user name, a `curl` command with escaped quotes around
   a `;` or `|`, and unquoted upper-case password variables such as
   `DB_PASSWORD=84629175` are redacted.
-- `MYSQL_PWD` is redacted, and `PGPASSWORD` also when its value has no letters
-  or no digits. Values under eight characters and unquoted plain words stay.
+- `MYSQL_PWD` and `PGPASSWORD` are redacted like `DB_PASSWORD`, in assignments,
+  YAML and JSON. A value under eight characters stays, and so does an unquoted
+  plain word with text after it.
 - The password of `curl -u` is redacted when the user was already replaced by a
   marker.
 
