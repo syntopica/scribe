@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-01438092-bb8e-4061-973e-71f6ae8f37d3",
+  "title": "Keep the disposable archive state from storing every conversation a second time",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Observed 2026-12-28: archive-index.sqlite3 holds record_json in both fragments and conversations, with no free pages. After a rebuild it was 82.5 GB for a 57 GB generation of 80,540 conversations, so each computer needs about 1.5 times the archive again for a cache."
+  ],
+  "done_when": [
+    "the state of a rebuilt archive is a small fraction of the generation's size, and capture, export and the tests still pass"
+  ]
+}
