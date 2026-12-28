@@ -11,11 +11,10 @@ export const captureConversationArtifacts = async (
   consume: (record: ConversationRecord) => void,
   host?: string,
 ): Promise<ConversationCaptureSummary> => {
-  const { artifacts, statuses } = await inspectConversationSources(
+  const { artifacts, statuses, skipped } = await inspectConversationSources(
     home,
     selectedSources,
   )
-  const skipped: string[] = []
 
   for (
     let index = 0;

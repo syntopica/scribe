@@ -16,19 +16,20 @@ export const main = async () => {
     return
   }
 
-  const { artifacts, statuses } = await inspectConversationSources(
+  const { artifacts, statuses, skipped } = await inspectConversationSources(
     home,
     selection.sources,
   )
   const output = {
-    ok: true,
+    ok: skipped.length === 0,
     home: '[HOME]',
     artifacts: artifacts.length,
     sources: statuses,
+    skipped,
   }
   console.log(
     process.argv.includes('--json')
       ? JSON.stringify(output, null, 2)
-      : formatConversationDoctor(statuses),
+      : [formatConversationDoctor(statuses), ...skipped].join('\n'),
   )
 }

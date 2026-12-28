@@ -42,14 +42,13 @@ export const captureConversationArtifactsIncrementally = async (options: {
     records: ConversationRecord[]
   }) => Promise<void> | void
 }): Promise<ConversationIncrementalCaptureMetrics> => {
-  const { artifacts, statuses } = await inspectConversationSources(
+  const { artifacts, statuses, skipped } = await inspectConversationSources(
     options.home,
     options.sources,
   )
   const host = options.host ?? conversationHostLabel()
   const captureVersions = conversationCaptureVersionStamp(host)
   const seen = new Set<string>()
-  const skipped: string[] = []
   const metrics = {
     discovered: artifacts.length,
     statted: 0,

@@ -2,6 +2,7 @@ import { isAbsolute, join, relative } from 'node:path'
 import { isSupportedSourceArtifact } from './isSupportedSourceArtifact'
 import { storageKindForPath } from './storageKindForPath'
 import type { ConversationArtifact } from './types/ConversationArtifact'
+import type { ConversationDiscoveryProblem } from './types/ConversationDiscoveryProblem'
 import type { ConversationSourceDefinition } from './types/ConversationSourceDefinition'
 import { walkConversationFiles } from './walkConversationFiles'
 
@@ -10,12 +11,19 @@ export const discoverSourceDefinitionArtifacts = async (
   definition: ConversationSourceDefinition,
 ) => {
   const artifacts: ConversationArtifact[] = []
+  const problems: ConversationDiscoveryProblem[] = []
 
   for (const configuredRoot of definition.roots) {
     const root = isAbsolute(configuredRoot)
       ? configuredRoot
       : join(home, configuredRoot)
-    for (const path of await walkConversationFiles(root)) {
+    const walk = await walkConversationFiles(root)
+    for (const problem of walk.problems)
+      problems.push({
+        source: definition.id,
+        message: `${definition.id}:${relative(home, problem.path)}: ${problem.reason}`,
+      })
+    for (const path of walk.files) {
       const storage = storageKindForPath(path)
       if (
         storage === undefined ||
@@ -28,5 +36,5 @@ export const discoverSourceDefinitionArtifacts = async (
       artifacts.push({ path, relativePath, source: definition.id, storage })
     }
   }
-  return artifacts
+  return { artifacts, problems }
 }

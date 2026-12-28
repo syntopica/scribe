@@ -10,8 +10,13 @@ export const inspectConversationPath = async (
   let stat
   try {
     stat = await fs.lstat(path)
-  } catch {
-    return { kind: 'skip' }
+  } catch (error) {
+    // A path that is not there is a client that is not installed, or a file
+    // that went away during the walk. Anything else hides conversations.
+    const { code } = error as NodeJS.ErrnoException
+    return {
+      kind: code === 'ENOENT' || code === 'ENOTDIR' ? 'skip' : 'unreadable',
+    }
   }
 
   if (stat.isSymbolicLink()) return { kind: 'skip' }
@@ -32,6 +37,6 @@ export const inspectConversationPath = async (
         .map((entry) => join(path, entry)),
     }
   } catch {
-    return { kind: 'skip' }
+    return { kind: 'unreadable' }
   }
 }
