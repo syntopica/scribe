@@ -7,6 +7,8 @@ release.
 
 ### Added
 
+- `scribe --version`, and `scribe <command> --help` with the flags of each
+  command. Until now `--help` after a command name ran the command.
 - `scribe erase plan --reason redaction --chosen-secrets FILE` also replaces
   secrets a person pointed out and no rule can tell from a word. The file and
   the plan name their places, never their values.

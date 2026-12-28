@@ -8,7 +8,12 @@ export const scribeUsage = (): string => {
   const lines = Object.entries(SCRIBE_COMMANDS).map(
     ([name, command]) => `  ${name.padEnd(width)}  ${command.summary}`,
   )
-  return ['usage: scribe <command> [flags]', '', 'commands:', ...lines].join(
-    '\n',
-  )
+  return [
+    'usage: scribe <command> [flags]',
+    '       scribe <command> --help',
+    '       scribe --version',
+    '',
+    'commands:',
+    ...lines,
+  ].join('\n')
 }

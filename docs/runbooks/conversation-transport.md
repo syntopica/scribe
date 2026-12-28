@@ -15,8 +15,9 @@ pnpm run scribe --help
 pnpm run scribe doctor --home "$home" --source claude-code,codex
 ```
 
-The help lists the commands. Put `--help` before any command name. After a
-command name, it can start real work. The inventory prints the files it found.
+The help lists the commands. `scribe <command> --help` prints the flags of one
+command without running it, and `scribe --version` prints the version. The
+inventory prints the files it found.
 
 ```text
 Conversation source inventory
