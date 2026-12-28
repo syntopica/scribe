@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-fffff14a-e8a9-46ab-bd85-6d703ae1d8da",
+  "title": "Redact MYSQL_PWD and short or digitless passwords in environment assignments",
+  "state": "pending",
+  "category": "event-classification",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "isSecretVariableName has no segment for MYSQL_PWD (the variable MySQL reads), so its value stays in the archive. PWD alone and OLDPWD are directories and must stay.",
+    "redactEnvironmentSecretAssignments keeps any value under eight characters or without digits, even when the variable is named as a password, such as PGPASSWORD.",
+    "atrium fixed the MYSQL_PWD half in its own redactor on 2026-12-28 and has the other half filed. A redactor change alters the redaction fingerprint, so archived records may be sent again on the next sync."
+  ],
+  "done_when": [
+    "A test shows MYSQL_PWD values are replaced while PWD and OLDPWD stay",
+    "Short and digitless values of password-named variables are either replaced or documented as kept"
+  ]
+}
