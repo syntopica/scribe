@@ -26,6 +26,10 @@ release.
 
 ### Fixed
 
+- `export --source` no longer reports `complete: true` for a source with nothing
+  to read on this computer: it is listed in `skipped`.
+- A folder that cannot be read, or a root cut at 50,000 files, is listed in
+  `skipped` and makes `capture` and `export` report failure.
 - Capturing an original again no longer puts back what a redaction removed: an
   event the archive holds redacted stays redacted, although the file on disk
   still has the plain text. This holds too for an event captured before the

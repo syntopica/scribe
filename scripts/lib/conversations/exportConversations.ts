@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { assertConversationWritersNotFrozen } from './assertConversationWritersNotFrozen'
 import { captureConversationArtifacts } from './captureConversationArtifacts'
 import { ConversationCaptureStore } from './ConversationCaptureStore'
+import { missingConversationSourceRoots } from './missingConversationSourceRoots'
 import type { ConversationSource } from './types/ConversationSource'
 import { writeConversationExportFromStore } from './writeConversationExportFromStore'
 
@@ -27,6 +28,11 @@ export const exportConversations = async (
       },
       host,
     )
+    if (selectedSources !== undefined)
+      report.skipped.push(
+        ...(await missingConversationSourceRoots(home, selectedSources)),
+      )
+    report.ok = report.skipped.length === 0
     // Fail closed by default: a skipped artifact means the export would
     // silently under-represent a source. --allow-partial is the explicit
     // recovery mode; the manifest then records complete:false and every skip,

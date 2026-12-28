@@ -30,9 +30,10 @@ outside version control. Check the inventory first. You can repeat `--source` or
 separate IDs with commas. Add `--json` for machine-readable output.
 
 An unavailable source reports zero files and does not fail the inventory.
-Discovery skips symbolic links it encounters and directories it cannot read. It
-stops after 50,000 matching files per root. `available` means Scribe found a
-candidate file. The file may contain only editor settings.
+Discovery skips symbolic links it encounters. It stops after 50,000 matching
+files per root. A folder it cannot read and a root cut at that limit are listed
+as skips, by the inventory, by capture and by export. `available` means Scribe
+found a candidate file. The file may contain only editor settings.
 
 ## Export
 
@@ -58,9 +59,11 @@ The export can include code, tool output, relative paths and a machine label.
 Scribe creates missing parent directories with mode `0700` and writes the file
 with mode `0600`. It refuses an existing output unless you pass `--force`. If a
 discovered file fails to parse or read, the default export fails without
-publishing the file. The recovery option `--allow-partial` records skips in the
-manifest and sets `complete` to false. Even a complete export can have zero
-records if discovery found no files.
+publishing the file. A source named with `--source` that has no folder or
+database at any of its roots fails it the same way. The recovery option
+`--allow-partial` records skips in the manifest and sets `complete` to false.
+Even a complete export can have zero records if the selected folders hold no
+files, or if nothing was selected.
 
 Scribe opens client SQLite databases read-only. It streams large Cursor
 databases and JSONL files over 64 MiB. The 64 MiB limit applies to individual
