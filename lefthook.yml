@@ -10,11 +10,14 @@ pre-commit:
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,md,css,yml,yaml}'
       run: pnpm exec prettier --check {staged_files}
 
+# The scan is a script, .lefthook/pre-push/secrets.sh: lefthook skips every
+# command on a push that only deletes, renames or moves files.
 pre-push:
   piped: true
+  scripts:
+    secrets.sh:
+      runner: sh
   commands:
-    1-secrets:
-      run: gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
     2-gate:
       # A push from a linked worktree hands GIT_DIR to the hook, and tests that
       # run git would then act on this repository.
