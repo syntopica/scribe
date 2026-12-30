@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-93a07c65-8fe4-446b-89a7-424f29ec1ba3",
+  "title": "Redact credentials after a Spanish or French label on its own line, SetEnv, pipes and login lists",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-30",
+  "notes": [
+    "2026-12-30: a label sweep over the archive found about 40 real values that the patterns leave. redactConversationText keeps an invented 11-character value in each of these: 'Contraseña:' with the value on the next line (real or escaped line break; the English label works), 'Mot de passe : VALUE', 'PASS: VALUE' after a mailbox, 'Auth code: VALUE', \"CONCEALED = 'VALUE'\", 'SetEnv DB_PASSWORD VALUE', 'DB_PASSWORD|VALUE', and a list whose header lines are URL, Usuario, Password and whose rows follow one item per line. The values already archived are removed by an explicit list, so this only concerns new captures."
+  ],
+  "done_when": [
+    "Each form is redacted with invented values, test runner lines such as 'PASS: name' stay, and the comparison over public files shows no wrong redaction."
+  ]
+}
