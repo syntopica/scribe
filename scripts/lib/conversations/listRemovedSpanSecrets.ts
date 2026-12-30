@@ -21,8 +21,10 @@ export const listRemovedSpanSecrets = ({ kind, text, before }: RemovedSpan) => {
   // secret only when it is a token, as in `https://TOKEN:x-oauth-basic@host`.
   const password = text.slice(user.length)
   const token = user.slice(0, -1)
+  // What stands before a URL or a `user:password` pair labels something else.
+  const label = kind === 'credentials' ? '' : before
   return [
     ...(isOpaqueTokenValue(token) ? [token] : []),
-    ...(isRecurringSecretValue(password, before) ? [password] : []),
+    ...(isRecurringSecretValue(password, label) ? [password] : []),
   ]
 }

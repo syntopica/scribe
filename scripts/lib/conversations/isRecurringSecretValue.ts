@@ -1,4 +1,5 @@
 import { IDENTIFIER_KEY_LABEL_END_PATTERN } from './constants/IDENTIFIER_KEY_LABEL_END_PATTERN'
+import { isNameValueShape } from './isNameValueShape'
 import { isOpaqueTokenValue } from './isOpaqueTokenValue'
 import { isOrdinaryValueShape } from './isOrdinaryValueShape'
 import { isTechnicalTermValue } from './isTechnicalTermValue'
@@ -17,4 +18,5 @@ export const isRecurringSecretValue = (value: string, before: string) =>
   isOpaqueTokenValue(value) ||
   (!IDENTIFIER_KEY_LABEL_END_PATTERN.test(before) &&
     !isOrdinaryValueShape(value) &&
+    !isNameValueShape(value, before) &&
     !isTechnicalTermValue(value))

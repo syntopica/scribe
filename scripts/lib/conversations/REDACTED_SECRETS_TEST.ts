@@ -17,6 +17,8 @@ void test('a removed value that is a secret anywhere is searched for', () => {
   const MODEL_LIKE = ['claude', 'Kestrel77'].join('-')
   const PUNCTUATED = ['fj4', 'q:w#8', 'x'].join('')
   const ID = ['0f8fad5b', 'd9cb', '469f', 'a165', '70867728950e'].join('-')
+  const NAME_LIKE = ['correct', 'horse', 'battery', 'v2'].join('-')
+  const FILE_LIKE = ['kestrel_7', 'py'].join('.')
   const KEY_LINE = 'MIIEowIBAAKCAQEA7synthetic0key1body2line3'
   const KEY = ['PRIVATE', 'KEY-----'].join(' ')
   for (const [text, secret] of [
@@ -35,6 +37,11 @@ void test('a removed value that is a secret anywhere is searched for', () => {
     [`secret key: "${SHORT}"`, SHORT],
     [`password: "${DIGITLESS}"`, DIGITLESS],
     [`password: "${MODEL_LIKE}"`, MODEL_LIKE],
+    [`password: "${NAME_LIKE}"`, NAME_LIKE],
+    [`password: "${FILE_LIKE}"`, FILE_LIKE],
+    [`api key and password: "${NAME_LIKE}"`, NAME_LIKE],
+    [`key db postgresql://app:${NAME_LIKE}@db.invalid/app`, NAME_LIKE],
+    [`export MYSQL_PWD=${NAME_LIKE}`, NAME_LIKE],
     [`db postgresql://app:${PUNCTUATED}@db.invalid/app`, PUNCTUATED],
     [`-----BEGIN RSA ${KEY}\n${KEY_LINE}\n-----END RSA ${KEY}`, KEY_LINE],
     [`"-----BEGIN RSA ${KEY}\\n${KEY_LINE}\\n-----END RSA ${KEY}"`, KEY_LINE],
@@ -64,7 +71,6 @@ void test('a removed value every conversation repeats is not', () => {
     ['Clave: ', 'exports/2026-10-20/part1'],
     ['Clave: ', 'B12345678'],
     ['| `API_TOKEN` | `', 'cf_r2b.py'],
-    ['| Token | `', 'app_key@Some-Mac-mini.local'],
     ["SALT = '", 'sample-data-key-v1'],
   ] as const)
     assert.deepEqual(

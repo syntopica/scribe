@@ -35,6 +35,7 @@ import { LABEL_TO_VALUE_SOURCE } from './constants/LABEL_TO_VALUE_SOURCE'
 import { LITERAL_ESCAPE_MARK } from './constants/LITERAL_ESCAPE_MARK'
 import { LITERAL_ESCAPE_PATTERN } from './constants/LITERAL_ESCAPE_PATTERN'
 import { MODEL_FAMILIES } from './constants/MODEL_FAMILIES'
+import { NAME_VALUE_LABEL_PATTERN } from './constants/NAME_VALUE_LABEL_PATTERN'
 import { NAMED_ASSIGNMENT_PATTERN } from './constants/NAMED_ASSIGNMENT_PATTERN'
 import { NAMED_VALUE_PATTERN } from './constants/NAMED_VALUE_PATTERN'
 import { NON_SECRET_VARIABLE_WORDS } from './constants/NON_SECRET_VARIABLE_WORDS'
@@ -86,6 +87,7 @@ import { isKnownSecretCandidate } from './isKnownSecretCandidate'
 import { isModelNameValue } from './isModelNameValue'
 import { isNamedSecretLabel } from './isNamedSecretLabel'
 import { isNamedValueSecret } from './isNamedValueSecret'
+import { isNameValueShape } from './isNameValueShape'
 import { isNonSecretValue } from './isNonSecretValue'
 import { isOpaqueTokenValue } from './isOpaqueTokenValue'
 import { isOrdinaryValueShape } from './isOrdinaryValueShape'
@@ -240,6 +242,8 @@ export const conversationRedactorSha256 = () =>
       MODEL_FAMILIES,
       isDigitlessPasswordValue,
       isOrdinaryValueShape,
+      isNameValueShape,
+      NAME_VALUE_LABEL_PATTERN,
       isPathShapedValue,
       isUuidValue,
       isProductNameValue,
