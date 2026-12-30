@@ -10,6 +10,7 @@ import { redactDatabaseClientPasswords } from './redactDatabaseClientPasswords'
 import { redactEnvironmentSecretAssignments } from './redactEnvironmentSecretAssignments'
 import { redactInlinePrivateKeys } from './redactInlinePrivateKeys'
 import { redactLabelledInlineSecrets } from './redactLabelledInlineSecrets'
+import { redactMarkdownTableSecrets } from './redactMarkdownTableSecrets'
 import { redactNamedSecrets } from './redactNamedSecrets'
 import { redactPrivateKeyBlocks } from './redactPrivateKeyBlocks'
 import type { RedactedText } from './types/RedactedText'
@@ -41,6 +42,8 @@ export const applyRedactionRules = (input: string): RedactedText => {
         (value: string) =>
           applyRedactionPattern(value, pattern, replacement),
     ),
+    // Last, so that a cell with a known token keeps that token's marker.
+    redactMarkdownTableSecrets,
   ]) {
     const result = rule(text)
     text = result.text

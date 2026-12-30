@@ -2,17 +2,26 @@
   "tadu": 2,
   "id": "t-b5db62c8-4b2c-4da1-8c36-b73ebaaeea9e",
   "title": "Redact credentials in Markdown tables during capture",
-  "state": "pending",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-26",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "discovered_from": "t-844be412-1c09-4f22-9197-7c608273f83e",
   "notes": [
     "2026-12-26: atrium's redact_markdown_table_secrets was not ported: it needs the whole table (header row plus cells), while the other rules work on one stretch of text."
   ],
   "done_when": [
     "A credential in a cell under a password or token column is hidden, and the other cells of the table stay unchanged."
+  ],
+  "closed": "2026-12-30",
+  "result": "Redact credentials in Markdown tables during capture",
+  "evidence": [
+    "MARKDOWN_TABLE_SECRETS_TEST: 25 tests pass. The cell under a password, token or key header and the cell after such a name are hidden, in plain, code-span, bold, quoted, numbered, CRLF and JSON-escaped tables; every other character stays, and references, notes and token counts are untouched. 642 redaction tests pass, awkward-input timing included."
   ]
 }

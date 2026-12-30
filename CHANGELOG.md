@@ -73,6 +73,9 @@ release.
   in an assignment. `WP_CACHE_KEY_SALT` in a `define` stays readable.
 - A credential assigned to an array subscript, as in
   `config['password'] = "..."`, is redacted.
+- Credentials in Markdown tables are redacted: the cells under a header such as
+  "Password" or "API token", and the cell after such a name. A password under
+  eight characters stays.
 
 ## [0.1.0] - 2026-12-26
 

@@ -99,8 +99,10 @@ import { isProductNameValue } from './isProductNameValue'
 import { isRecurringSecretValue } from './isRecurringSecretValue'
 import { isReferenceValueAt } from './isReferenceValueAt'
 import { isSchemeRelativeUrl } from './isSchemeRelativeUrl'
+import { isSecretTableCell } from './isSecretTableCell'
 import { isSecretTableLabel } from './isSecretTableLabel'
 import { isSecretVariableName } from './isSecretVariableName'
+import { isTableSeparatorRow } from './isTableSeparatorRow'
 import { isTaxReferenceLabel } from './isTaxReferenceLabel'
 import { isTaxReferenceValue } from './isTaxReferenceValue'
 import { isTechnicalTermValue } from './isTechnicalTermValue'
@@ -138,6 +140,7 @@ import { redactEscapedPrivateKeyLine } from './redactEscapedPrivateKeyLine'
 import { redactInlinePrivateKeys } from './redactInlinePrivateKeys'
 import { redactKeyMaterialRuns } from './redactKeyMaterialRuns'
 import { redactLabelledInlineSecrets } from './redactLabelledInlineSecrets'
+import { redactMarkdownTableSecrets } from './redactMarkdownTableSecrets'
 import { redactMatchedValues } from './redactMatchedValues'
 import { redactNamedSecrets } from './redactNamedSecrets'
 import { redactNamedSecretsInLine } from './redactNamedSecretsInLine'
@@ -145,6 +148,7 @@ import { redactPrivateKeyBlocks } from './redactPrivateKeyBlocks'
 import { redactSensitiveText } from './redactSensitiveText'
 import { redactSensitiveTextOnce } from './redactSensitiveTextOnce'
 import { searchFrom } from './searchFrom'
+import { secretTableColumns } from './secretTableColumns'
 import { spanishLabelStart } from './spanishLabelStart'
 import { splitNameWords } from './splitNameWords'
 import { textBefore } from './textBefore'
@@ -308,6 +312,10 @@ export const conversationRedactorSha256 = () =>
       redactDatabaseClientPasswords,
       redactDatabaseCommandPasswords,
       isDatabaseClientPassword,
+      redactMarkdownTableSecrets,
+      isSecretTableCell,
+      isTableSeparatorRow,
+      secretTableColumns,
       redactMatchedValues,
       redactNamedSecrets,
       redactNamedSecretsInLine,
