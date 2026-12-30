@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-bf0a4a0f-5edc-4cee-ad3a-b505f4a5f0cc",
+  "title": "Redact passwords in wp config, IDENTIFIED BY and XML elements",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "related": [
+    "t-f9b470f0-dc38-43df-84a5-d1c8e274f6e8"
+  ],
+  "notes": [
+    "Observation (2026-12-30): these keep their value, checked with invented ones: wp config set DB_PASSWORD V, wp config create --dbpass=V, SQL IDENTIFIED BY 'V', <password>V</password>. Fix before the next archive rewrite, so that one rewrite is enough."
+  ],
+  "done_when": [
+    "A test shows that each of the four forms loses its value and that a variable, a placeholder or an op:// reference in the same place stays."
+  ]
+}

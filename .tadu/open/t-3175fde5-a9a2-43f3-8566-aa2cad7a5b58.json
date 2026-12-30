@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-3175fde5-a9a2-43f3-8566-aa2cad7a5b58",
+  "title": "Redact a credential assigned to an array subscript",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-30",
+  "related": [
+    "t-f9b470f0-dc38-43df-84a5-d1c8e274f6e8"
+  ],
+  "notes": [
+    "Observation (2026-12-30): $db['default']['password'] = '...', config[\"password\"] = \"...\", os.environ['DB_PASSWORD'] = '...' and Drupal's $settings['hash_salt'] = '...' keep their value: the closing bracket stands between the name and the separator. Checked with invented values."
+  ],
+  "done_when": [
+    "A test shows that an assignment to a subscript that names a credential loses its value in both quote styles, escaped JSON included, and that a reference on the right side stays."
+  ]
+}

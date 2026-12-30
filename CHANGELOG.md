@@ -68,6 +68,9 @@ release.
   plain word with text after it.
 - The password of `curl -u` is redacted when the user was already replaced by a
   marker.
+- The value of a PHP `define` whose name is a password, key, secret, token or
+  salt is redacted, as in `wp-config.php`, and so is a salt such as `AUTH_SALT`
+  in an assignment. `WP_CACHE_KEY_SALT` in a `define` stays readable.
 
 ## [0.1.0] - 2026-12-26
 

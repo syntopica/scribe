@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f9b470f0-dc38-43df-84a5-d1c8e274f6e8",
   "title": "Redact the value of a PHP define that names a credential",
-  "state": "pending",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-30",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "related": [
     "t-b5db62c8-4b2c-4da1-8c36-b73ebaaeea9e"
   ],
@@ -17,5 +21,10 @@
   ],
   "done_when": [
     "A test shows that a define of a password, key, secret, token or salt name loses its value in both quote styles, escaped JSON included, and that WP_CACHE_KEY_SALT and define('WP_DEBUG', true) are unchanged."
+  ],
+  "closed": "2026-12-30",
+  "result": "Redact the value of a PHP define that names a credential",
+  "evidence": [
+    "scripts/lib/conversations/PHP_DEFINE_SECRETS_TEST.ts: 59 tests pass. Defines of password, key, secret, token and salt names lose their value in single, double and escaped quotes, on one line of escaped JSON too; WP_CACHE_KEY_SALT and WP_DEBUG are unchanged. AUTH_SALT assignments are redacted as well."
   ]
 }

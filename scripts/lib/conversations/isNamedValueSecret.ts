@@ -26,7 +26,7 @@ export const isNamedValueSecret = (
   if (!quoted && redactAtriumKeys(value).redactions > 0) return false
   if (isIdentifierUnderKey(label, trimTrailing(value, '.,;:'))) return false
   if (
-    separator === '=' &&
+    (separator === '=' || separator === ',') &&
     isPasswordVariableName(label.split(' ').at(-1) ?? '')
   )
     return isPasswordLiteral(line, value, quoted, end)

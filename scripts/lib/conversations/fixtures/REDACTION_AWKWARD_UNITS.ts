@@ -87,4 +87,7 @@ export const REDACTION_AWKWARD_UNITS: readonly string[] = [
   'mysql ',
   'mysql -p',
   'mysql -p\\\n',
+  'define(',
+  "define('A_KEY', ",
+  "define('A_KEY','a1",
 ]

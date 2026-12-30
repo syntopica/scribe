@@ -20,6 +20,9 @@ export const isNamedSecretLabel = (label: string) => {
   const words = splitNameWords(name).slice(-5)
   const last = words.at(-1)
   if (last === undefined) return false
+  // `AUTH_SALT` signs sessions; `WP_CACHE_KEY_SALT` only prefixes cache entries.
+  if (/^salt$/iu.test(last))
+    return words.length > 1 && !words.some((word) => /^cache$/iu.test(word))
   if (/^keys?$/iu.test(last)) return isInlineSecretLabel(words.join(' '))
   const ending = words.slice(-2).join(' ').toLowerCase()
   return (

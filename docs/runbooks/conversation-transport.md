@@ -82,10 +82,10 @@ as a fallback title or a file name can contain sensitive text.
 
 - The key rules recognize PEM private key blocks, including some inline,
   escaped, truncated and Base64 forms, and age secret keys.
-- Name-based rules look for passwords, tokens, secrets and keys in labels,
-  assignments, environment variables and long options. They use the surrounding
-  text to skip likely references and file paths. A value pasted without its
-  label may survive.
+- Name-based rules look for passwords, tokens, secrets, keys and salts in
+  labels, assignments, environment variables, PHP `define` calls and long
+  options. They use the surrounding text to skip likely references and file
+  paths. A value pasted without its label may survive.
 - The
   [generic patterns](../../scripts/lib/conversations/constants/GENERIC_TOKEN_PATTERNS.ts)
   cover Bearer values of at least 16 non-space characters, AWS access key IDs,

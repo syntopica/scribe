@@ -31,7 +31,9 @@ export const redactNamedSecretsInLine = (line: string): RedactedText => {
     const end = namedSecretEnd(line, {
       label,
       separator,
-      quote: openingQuote(line, start, quote, positions),
+      // The quote after the comma of a `define` always opens its value.
+      quote:
+        separator === ',' ? quote : openingQuote(line, start, quote, positions),
       start,
     })
     if (end === undefined) continue
