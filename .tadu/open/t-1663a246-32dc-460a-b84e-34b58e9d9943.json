@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-1663a246-32dc-460a-b84e-34b58e9d9943",
+  "title": "Redact credentials in PHP connection calls, XML attributes and plist strings",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "discovered_from": "t-bf0a4a0f-5edc-4cee-ad3a-b505f4a5f0cc",
+  "notes": [
+    "2026-12-30: redactSensitiveText leaves these untouched, checked with invented values: the password argument of mysqli_connect(...) and new PDO(dsn, user, ...), <add key=\"password\" value=\"...\"/>, and a plist <key>Password</key> followed by <string>...</string>. A password under eight characters in a Markdown table also stays."
+  ],
+  "done_when": [
+    "Each form is redacted with invented values, code that passes a variable or a function call stays, and the comparison over public files shows no wrong redaction."
+  ]
+}
