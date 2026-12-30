@@ -1,16 +1,14 @@
 import { QUOTED_REFERENCE_PATTERN } from './constants/QUOTED_REFERENCE_PATTERN'
 import { credentialFlagValueEnd } from './credentialFlagValueEnd'
 import { isPasswordLiteral } from './isPasswordLiteral'
-import { quotedValueEnd } from './quotedValueEnd'
+import { sqlStringEnd } from './sqlStringEnd'
 
 /**
- * Where the SQL string at `start` ends, or `undefined` when it stays. A doubled
- * quote is a quote inside the string. An unclosed string is read as an unquoted value.
+ * Where the SQL password at `start` ends, or `undefined` when it stays. An
+ * unclosed string is read as an unquoted value.
  */
 export const sqlPasswordEnd = (text: string, start: number, quote: string) => {
-  let end = quotedValueEnd(text, start, quote)
-  while (end !== undefined && text.startsWith(quote + quote, end))
-    end = quotedValueEnd(text, end + 2 * quote.length, quote)
+  const end = sqlStringEnd(text, start, quote)
   if (end === undefined)
     return credentialFlagValueEnd(text, start, { name: 'password', quote })
   const value = text.slice(start, end)

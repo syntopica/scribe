@@ -158,6 +158,7 @@ import { secretTableColumns } from './secretTableColumns'
 import { spanishLabelStart } from './spanishLabelStart'
 import { splitNameWords } from './splitNameWords'
 import { sqlPasswordEnd } from './sqlPasswordEnd'
+import { sqlStringEnd } from './sqlStringEnd'
 import { textBefore } from './textBefore'
 import { trimConversationQuotes } from './trimConversationQuotes'
 import { trimTrailing } from './trimTrailing'
@@ -320,6 +321,7 @@ export const conversationRedactorSha256 = () =>
       redactCredentialFlags,
       redactSqlPasswords,
       sqlPasswordEnd,
+      sqlStringEnd,
       redactXmlElementSecrets,
       redactCurlCommandPasswords,
       redactCurlUserPasswords,

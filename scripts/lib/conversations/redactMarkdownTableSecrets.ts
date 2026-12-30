@@ -21,6 +21,7 @@ export const redactMarkdownTableSecrets = (input: string): RedactedText => {
     return { text: input, redactions: 0 }
   let redactions = 0
   let columns: ReadonlyMap<number, string> | undefined
+  let header = { cells: 0, first: 0 }
   // The odd parts are the line breaks.
   const parts = input.split(/(\r?\n|(?<!\\)(?:\\+r)?\\+n)/u)
   const rows = parts.map((part, index) => {
@@ -39,8 +40,15 @@ export const redactMarkdownTableSecrets = (input: string): RedactedText => {
       (isHeader &&
         TABLE_ROW_PREFIX_PATTERN.test(next[0] ?? '') &&
         cells.length >= next.length)
-    const first = opensWithPipe ? 1 : 0
-    if (isHeader) columns = secretTableColumns(cells.slice(first))
+    // A row cut like its header is counted like it, whatever stands before it.
+    const first =
+      !isHeader && columns !== undefined && cells.length === header.cells
+        ? header.first
+        : Number(opensWithPipe)
+    if (isHeader) {
+      columns = secretTableColumns(cells.slice(first))
+      header = { cells: cells.length, first }
+    }
     if (columns === undefined && !opensWithPipe) return part
     const underHeader = isHeader ? undefined : columns
     return cells

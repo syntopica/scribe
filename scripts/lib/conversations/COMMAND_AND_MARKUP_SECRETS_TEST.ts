@@ -14,6 +14,8 @@ for (const line of [
   String.raw`{"sql":"ALTER ROLE a\nWITH PASSWORD '{v}';"}`,
   "ALTER USER a IDENTIFIED BY 'it''s{v}''x';",
   "ALTER USER a IDENTIFIED BY '''{v}';",
+  "EXECUTE 'ALTER ROLE a WITH PASSWORD ''{v}''';",
+  "CREATE USER 'a'@'%' IDENTIFIED BY '{v}'\nCREATE ROLE b",
   'redis-cli CONFIG SET requirepass {v}',
   'wp config create --dbname=shop --dbpass={v} --dbhost=db1',
   'wp user create bob bob@example.invalid --user_pass={v}',
@@ -48,6 +50,14 @@ for (const value of ['abc123', '$ecret&V1', '<x1y2z3'])
     )
   })
 
+void test('two statements without a semicolon both lose their password', () => {
+  const text = "CREATE USER a IDENTIFIED BY '{v}'\nALTER ROLE b PASSWORD '{v}'"
+  assert.equal(
+    redactSensitiveText(text.replaceAll('{v}', V)).text,
+    text.replaceAll('{v}', '[REDACTED:secret]'),
+  )
+})
+
 for (const text of [
   'wp config set WP_CACHE_KEY_SALT shop1_',
   'wp config set DB_PASSWORD $DB_PASSWORD',
@@ -59,6 +69,7 @@ for (const text of [
   "ALTER ROLE a WITH PASSWORD '${DB_PASSWORD}';",
   "ALTER ROLE a WITH PASSWORD 'op://Vault/Item/password';",
   "IDENTIFIED BY ''",
+  String.raw`{"sql":"IDENTIFIED BY ''\n; SELECT 'a12345678'"}`,
   'A user identified by email12345',
   '<password>${env.DB_PASSWORD}</password>',
   '<password>op://Vault/Item/password</password>',
