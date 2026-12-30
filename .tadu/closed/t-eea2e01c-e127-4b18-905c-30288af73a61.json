@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-eea2e01c-e127-4b18-905c-30288af73a61",
   "title": "Keep ids, names and timestamps out of the known secrets before the archive rewrite",
-  "state": "in_progress",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "high",
@@ -24,5 +24,10 @@
   ],
   "done_when": [
     "On a clone, erase verify reports no unredactable field, and the known-only fragment count is explained by values that are secrets."
+  ],
+  "closed": "2026-12-30",
+  "result": "Keep ids, names and timestamps out of the known secrets before the archive rewrite",
+  "evidence": [
+    "2026-12-30: the rewrite this item prepared was applied to the real archive (1,143 conversations, 3,421 fragments, none unmatched, none unredactable) and erase verify ended with ok true and every problem list empty. The 246 distinct values the plan would chase were each reviewed by masked shape, label and number of conversations. Three were not secrets, one of them in 234 conversations, and 1ccbf96 and 39ba74f stop chasing them; the other 243 stayed. The fragments that only the known-value pass changes were not counted apart: each value was reviewed instead."
   ]
 }
