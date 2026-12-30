@@ -63,6 +63,9 @@ void test('a removed value every conversation repeats is not', () => {
     ['  --password ', ['--default-character-set', 'utf8mb4'].join('=')],
     ['Clave: ', 'exports/2026-10-20/part1'],
     ['Clave: ', 'B12345678'],
+    ['| `API_TOKEN` | `', 'cf_r2b.py'],
+    ['| Token | `', 'app_key@Some-Mac-mini.local'],
+    ["SALT = '", 'sample-data-key-v1'],
   ] as const)
     assert.deepEqual(
       listRedactedSecrets(`${before}${value}`, `${before}[REDACTED:secret]`),

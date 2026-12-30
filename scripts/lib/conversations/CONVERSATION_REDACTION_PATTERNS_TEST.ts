@@ -137,6 +137,7 @@ for (const line of [
   'BETTER_AUTH_SECRET=' + '<run openssl1>',
   'SECRET_KEY=' + '{env.keys[0]}',
   'clave_liquidacion: ' + 'A0123456' + '78901234',
+  '| Clave |\n| --- |\n| `' + '2024ABC012D' + '012345678E` |',
   'export SCANNED_TOKEN_PATTERN=' + 'gh[ops]_[a-z0-9]{36}',
   'OAUTH_TOKEN_URI=' + 'https://oauth2.example.com/token2',
   'MAX_TOKENS=' + 'abc12345',
