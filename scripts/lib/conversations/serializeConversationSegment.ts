@@ -2,6 +2,7 @@ import { hashConversationFragment } from './hashConversationFragment'
 import { hashText } from './hashText'
 import { mergeConversationHosts } from './mergeConversationHosts'
 import { serializeCanonicalConversationRecord } from './serializeCanonicalConversationRecord'
+import type { ConversationFragmentEntry } from './types/ConversationFragmentEntry'
 import type { ConversationRecord } from './types/ConversationRecord'
 import type { ConversationSegmentFooter } from './types/ConversationSegmentFooter'
 import type { ConversationSegmentHeader } from './types/ConversationSegmentHeader'
@@ -15,6 +16,9 @@ import type { ConversationSegmentHeader } from './types/ConversationSegmentHeade
  * fragment ride beside its record, outside the hash, so one record given
  * twice with different hosts is one entry naming both.
  *
+ * `kept` holds entry lines copied from a published segment, by fragment hash:
+ * each is written as it is, unless a given fragment has the same hash.
+ *
  * Every line ends with a single LF and contains none, because JSON escapes
  * control characters. A reader may split on `\n` alone; nothing here will ever
  * hand it a bare carriage return to guess about.
@@ -23,6 +27,7 @@ export const serializeConversationSegment = (options: {
   fragments: ConversationRecord[]
   generationId: string
   createdAt: string
+  kept?: ReadonlyMap<string, string>
 }) => {
   const byHash = new Map<
     string,
@@ -36,9 +41,16 @@ export const serializeConversationSegment = (options: {
       hosts: mergeConversationHosts(staged?.hosts, record.hosts),
     })
   }
-  const entries = [...byHash.entries()]
-    .toSorted(([left], [right]) => left.localeCompare(right))
-    .map(([hash, { record, hosts }]) =>
+  const lines = new Map(options.kept)
+  for (const [hash, staged] of byHash) {
+    const line = lines.get(hash)
+    if (line === undefined) continue
+    const { hosts } = JSON.parse(line) as ConversationFragmentEntry
+    staged.hosts = mergeConversationHosts(staged.hosts, hosts)
+  }
+  for (const [hash, { record, hosts }] of byHash)
+    lines.set(
+      hash,
       JSON.stringify({
         kind: 'conversation-fragment',
         conversationId: record.id,
@@ -49,6 +61,9 @@ export const serializeConversationSegment = (options: {
         ...(hosts === undefined ? {} : { hosts }),
       }),
     )
+  const entries = [...lines.entries()]
+    .toSorted(([left], [right]) => left.localeCompare(right))
+    .map(([, line]) => line)
   const header: ConversationSegmentHeader = {
     kind: 'rocket-agents-conversation-segment',
     schemaVersion: 2,

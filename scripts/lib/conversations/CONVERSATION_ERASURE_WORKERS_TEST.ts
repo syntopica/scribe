@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { addKnownSecretValues } from './addKnownSecretValues'
 import { applyConversationArchiveErasure } from './applyConversationArchiveErasure'
-import { conversationSealBucketCount } from './conversationSealBucketCount'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
 import { createConversationFragment } from './fixtures/createConversationFragment'
 import { seedSegmentedRedactionArchive } from './fixtures/seedSegmentedRedactionArchive'
@@ -95,18 +94,6 @@ void test('a segment a worker refuses fails the whole plan', async (context) => 
     }),
     /segment/u,
   )
-})
-
-void test('a corpus past 32 segments of the usual size is sealed into more', async (context) => {
-  const archive = await seedSegmentedRedactionArchive(context)
-  const { segments } = await readConversationArchiveGeneration(archive.root)
-  const sha256 = 'a'.repeat(64)
-  const path = join(segments, `s_${sha256}.jsonl`)
-  await fs.writeFile(path, '')
-
-  assert.equal(await conversationSealBucketCount(segments, [sha256]), 32)
-  await fs.truncate(path, 45e9)
-  assert.equal(await conversationSealBucketCount(segments, [sha256]), 671)
 })
 
 void test('a record larger than a provider file is sealed', async (context) => {

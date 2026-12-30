@@ -1,26 +1,24 @@
 import { collectKnownSecretValues } from './collectKnownSecretValues'
 import { conversationRedactorSha256 } from './conversationRedactorSha256'
-import { conversationSealBucketCount } from './conversationSealBucketCount'
 import { hashConversationSegmentSet } from './hashConversationSegmentSet'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
 import { readConversationArchiveGeneration } from './readConversationArchiveGeneration'
-import { sealConversationRecordsAsGeneration } from './sealConversationRecordsAsGeneration'
+import { sealStagedConversationGeneration } from './sealStagedConversationGeneration'
 import { spreadConversationSegments } from './spreadConversationSegments'
-import { streamConversationErasureSurvivors } from './streamConversationErasureSurvivors'
 import type { ApplyConversationArchiveErasureOptions } from './types/ApplyConversationArchiveErasureOptions'
-import type { ConversationRecord } from './types/ConversationRecord'
 
 /**
  * Write the generation a reviewed erasure plan describes, and select nothing.
  *
  * The plan is refused unless the archive is still exactly the corpus it was
- * computed from: same current generation, same segment set. Every surviving
- * fragment is rewritten into the base of a new generation, so no old segment
- * -- and no byte of an erased fragment -- is copied into it; segments captured
- * since the last generation are folded into that base as well.
+ * computed from: same current generation, same segment set. Each segment
+ * becomes one base segment of a new generation, in worker threads: copied when
+ * it is a base segment without a planned fragment, and otherwise written again
+ * without them, so no byte of an erased fragment is copied. Segments captured
+ * since the last generation become base segments as well.
  *
- * A redaction plan also streams each planned fragment again through the
- * current redactor, and its replacement is sealed in its place. A fragment the
+ * A redaction plan also runs each planned fragment through the current
+ * redactor, and its replacement is sealed in its place. A fragment the
  * redactor leaves byte-identical is kept as it was and reported as unchanged.
  * The plan is refused if the redactor has changed since it was computed.
  *
@@ -74,56 +72,41 @@ export const applyConversationArchiveErasure = async (
   // The values the plan's redactor removes from the planned fragments, which
   // the plan's generation and redactor fingerprint pin: the set the plan was
   // computed with.
-  const replacements = redacting
-    ? spreadConversationSegments({
+  const known = redacting
+    ? await collectKnownSecretValues({
         ...pass,
-        task: 'replacement',
-        context: {
-          planned,
-          values: await collectKnownSecretValues({
-            ...pass,
-            planned,
-            chosenSecrets: options.plan.chosenSecrets,
-          }),
-        },
+        planned,
+        chosenSecrets: options.plan.chosenSecrets,
       })
     : undefined
   const removed = new Set<string>()
   const kept = new Set<string>()
   const replaced = new Map<string, string>()
-  let current = new Map<string, ConversationRecord>()
-  const sealed = await sealConversationRecordsAsGeneration({
+  const sealed = await sealStagedConversationGeneration({
     root: options.root,
-    records: streamConversationErasureSurvivors({
-      segmentsDirectory: segments,
-      segmentSha256: present,
-      generation,
-      removing: planned,
-      kept,
-      removed,
-      ...(replacements === undefined
-        ? {}
-        : {
-            beforeSegment: async () => {
-              const next = await replacements.next()
-              if (next.done) throw new Error('a segment has no replacements')
-              current = next.value
-            },
-            replace: (_record: ConversationRecord, sha256: string) => {
-              const replacement = current.get(sha256)
-              if (replacement === undefined)
-                throw new Error(`fragment ${sha256} has no replacement`)
-              return replacement
-            },
-            replaced,
-          }),
-    }),
     createdAt: options.createdAt,
-    buckets:
-      options.buckets ?? (await conversationSealBucketCount(segments, present)),
     parentGenerationId: generation.generationId,
-    report: options.report,
-  }).finally(async () => replacements?.return())
+    stage: async (stagedSegments) => {
+      const hashes: string[] = []
+      for await (const found of spreadConversationSegments({
+        ...pass,
+        task: 'rewrite',
+        context: {
+          stagedSegments,
+          createdAt: options.createdAt,
+          planned,
+          values: known?.values,
+          patterned: known?.patterned,
+        },
+      })) {
+        for (const sha256 of found.kept) kept.add(sha256)
+        for (const sha256 of found.removed) removed.add(sha256)
+        for (const [from, to] of found.replaced) replaced.set(from, to)
+        if (found.sha256 !== undefined) hashes.push(found.sha256)
+      }
+      return hashes
+    },
+  })
   const unmatched = [...planned].filter((sha256) => !removed.has(sha256))
   const unchanged = [...replaced]
     .filter(([from, to]) => from === to)

@@ -40,7 +40,6 @@ void test('a redaction replaces the leaked fragment with its re-redacted form', 
     root: archive.root,
     plan,
     createdAt: '2026-10-18T12:01:00.000Z',
-    buckets: 2,
   })
   assert.deepEqual(applied.unchanged, [])
   assert.equal(applied.fragmentsRemoved, 1)

@@ -1,11 +1,13 @@
 import { join } from 'node:path'
 import { activateConversationArchiveGeneration } from './activateConversationArchiveGeneration'
-import { conversationSealBucketCount } from './conversationSealBucketCount'
+import { CONVERSATION_BASE_GENERATION_ID } from './constants/CONVERSATION_BASE_GENERATION_ID'
 import { createRecoveryDrillConversation } from './createRecoveryDrillConversation'
 import { listConversationArchiveSegments } from './listConversationArchiveSegments'
+import { publishConversationSegment } from './publishConversationSegment'
 import { readConversationArchiveGeneration } from './readConversationArchiveGeneration'
-import { sealConversationRecordsAsGeneration } from './sealConversationRecordsAsGeneration'
-import { streamConversationErasureSurvivors } from './streamConversationErasureSurvivors'
+import { sealStagedConversationGeneration } from './sealStagedConversationGeneration'
+import { serializeConversationSegment } from './serializeConversationSegment'
+import { spreadConversationSegments } from './spreadConversationSegments'
 import type { RecoveryDrillConversationOptions } from './types/RecoveryDrillConversationOptions'
 import { withArchiveWriteLock } from './withArchiveWriteLock'
 
@@ -26,26 +28,39 @@ export const injectRecoveryDrillConversation = async (
       const { generation, segments } = await readConversationArchiveGeneration(
         options.root,
       )
-      const present = await listConversationArchiveSegments(segments)
-      const sealed = await sealConversationRecordsAsGeneration({
+      const sealed = await sealStagedConversationGeneration({
         root: options.root,
         createdAt: options.createdAt,
-        buckets: await conversationSealBucketCount(segments, present),
         parentGenerationId: generation.generationId,
-        records: (async function* () {
-          yield* streamConversationErasureSurvivors({
-            segmentsDirectory: segments,
-            segmentSha256: present,
-            generation,
-            removing: new Set(),
-            kept: new Set(),
-            removed: new Set(),
+        stage: async (stagedSegments) => {
+          const target = await publishConversationSegment({
+            segmentsDirectory: stagedSegments,
+            text: serializeConversationSegment({
+              fragments: [
+                createRecoveryDrillConversation(
+                  options.marker,
+                  options.createdAt,
+                ),
+              ],
+              generationId: CONVERSATION_BASE_GENERATION_ID,
+              createdAt: options.createdAt,
+            }),
           })
-          yield createRecoveryDrillConversation(
-            options.marker,
-            options.createdAt,
-          )
-        })(),
+          const hashes = [target.sha256]
+          for await (const { sha256 } of spreadConversationSegments({
+            segmentsDirectory: segments,
+            segmentSha256: await listConversationArchiveSegments(segments),
+            generation,
+            task: 'rewrite',
+            context: {
+              stagedSegments,
+              createdAt: options.createdAt,
+              planned: new Set<string>(),
+            },
+          }))
+            if (sha256 !== undefined) hashes.push(sha256)
+          return hashes
+        },
       })
       await activateConversationArchiveGeneration({
         root: options.root,

@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-f210e995-6c60-4dfb-89a4-71e0de26bf93",
+  "title": "Search inline label credentials without trying every word as a label",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "notes": [
+    "2026-12-30: profiled on 27 large fragments (146.7 M characters): one redactor pass takes 44.9 s against 3.2 s of reading, and INLINE_SECRET_PATTERN alone is 37 % of it, because it starts a label at every word and only then looks for the colon.",
+    "Smallest next step: skip text without a colon followed by 16 value characters before the label is read, and prove equal output on real texts. The change moves conversationRedactorSha256, so do it when no erasure plan is open."
+  ],
+  "done_when": [
+    "The redactor gives the same output on a real sample and one pass takes at least a quarter less time."
+  ]
+}

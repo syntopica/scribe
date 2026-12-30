@@ -5,8 +5,10 @@ import { MAX_CONVERSATION_SEGMENT_LINE_BYTES } from './constants/MAX_CONVERSATIO
 import { forEachLfLine } from './forEachLfLine'
 import { parseConversationSegmentFooter } from './parseConversationSegmentFooter'
 import { parseConversationSegmentHeader } from './parseConversationSegmentHeader'
+import { readConversationSegmentLineSha256 } from './readConversationSegmentLineSha256'
 import type { ConversationArchiveSegmentLocation } from './types/ConversationArchiveSegmentLocation'
 import type { ConversationFragmentEntry } from './types/ConversationFragmentEntry'
+import type { ConversationSegmentEntryFilter } from './types/ConversationSegmentEntryFilter'
 import type { ConversationSegmentHeader } from './types/ConversationSegmentHeader'
 import { validateConversationSegmentEntry } from './validators/validateConversationSegmentEntry'
 
@@ -21,10 +23,16 @@ import { validateConversationSegmentEntry } from './validators/validateConversat
  * the hash of the bytes against the segment's name can only be checked at the
  * end, so they throw after the entries were consumed. A caller must therefore
  * treat a throw as voiding everything this call handed it.
+ *
+ * With a `filter`, an entry it does not want is counted and hashed with the
+ * segment's bytes but neither parsed nor checked against its own hash, which is
+ * most of the cost of a pass. Only a pass whose generation is also read in full
+ * may use one.
  */
 export const forEachConversationArchiveSegmentEntry = async (
   options: ConversationArchiveSegmentLocation,
   consume: (entry: ConversationFragmentEntry) => void,
+  filter?: ConversationSegmentEntryFilter,
 ) => {
   const bytes = createHash('sha256')
   const payload = createHash('sha256')
@@ -46,13 +54,19 @@ export const forEachConversationArchiveSegmentEntry = async (
             options.generation,
           )
         } else {
-          consume(
-            validateConversationSegmentEntry(
-              JSON.parse(previous),
-              header.schemaVersion,
-            ),
-          )
           entries++
+          const declared =
+            filter === undefined
+              ? undefined
+              : readConversationSegmentLineSha256(previous)
+          if (declared === undefined || filter?.wanted.has(declared))
+            consume(
+              validateConversationSegmentEntry(
+                JSON.parse(previous),
+                header.schemaVersion,
+              ),
+            )
+          else filter?.skipped?.(previous, declared)
         }
       }
       previous = line

@@ -5,7 +5,6 @@ import { listConversationArchiveSegments } from './listConversationArchiveSegmen
 import { readConversationArchiveGenerationManifest } from './readConversationArchiveGenerationManifest'
 import { readConversationGenerationFragmentHashes } from './readConversationGenerationFragmentHashes'
 import { readConversationRedactionReplacements } from './readConversationRedactionReplacements'
-import { scanConversationGenerationForLeaks } from './scanConversationGenerationForLeaks'
 import type { VerifyConversationArchiveErasureOptions } from './types/VerifyConversationArchiveErasureOptions'
 
 /**
@@ -37,28 +36,41 @@ export const verifyConversationArchiveErasure = async (
   options: VerifyConversationArchiveErasureOptions,
 ) => {
   const settings = { workers: options.workers, report: options.report }
-  const before = await readConversationGenerationFragmentHashes(
-    options.root,
-    options.plan.fromGenerationId,
-    settings,
-  )
-  const after = await readConversationGenerationFragmentHashes(
-    options.root,
-    options.generationId,
-    settings,
-  )
   const planned = new Set(
     options.plan.conversations.flatMap((entry) => entry.removedFragmentSha256),
   )
   const redacting = options.plan.reason === 'redaction'
-  const readable = before.problems.length === 0 && after.problems.length === 0
+  const before = await readConversationGenerationFragmentHashes(
+    options.root,
+    options.plan.fromGenerationId,
+    settings,
+    redacting
+      ? { secretsOf: { planned, chosenSecrets: options.plan.chosenSecrets } }
+      : {},
+  )
+  // Secrets from a generation that could not be read whole are not the plan's.
+  const scanning = redacting && before.problems.length === 0
+  const after = await readConversationGenerationFragmentHashes(
+    options.root,
+    options.generationId,
+    settings,
+    scanning
+      ? {
+          leaksOf: {
+            needles: before.secrets,
+            conversationIds: new Set(options.plan.conversationIds),
+          },
+        }
+      : {},
+  )
   const redaction =
-    redacting && readable
+    scanning && after.problems.length === 0
       ? await readConversationRedactionReplacements({
           root: options.root,
           generationId: options.plan.fromGenerationId,
           planned,
-          chosenSecrets: options.plan.chosenSecrets,
+          secrets: before.secrets,
+          patterned: before.patterned,
           ...settings,
         })
       : undefined
@@ -87,15 +99,7 @@ export const verifyConversationArchiveErasure = async (
     (left, right) => left.localeCompare(right),
   )
   const leaks =
-    redaction === undefined
-      ? { containing: [], unredactable: [] }
-      : await scanConversationGenerationForLeaks({
-          root: options.root,
-          generationId: options.generationId,
-          needles: redaction.secrets,
-          conversationIds: new Set(options.plan.conversationIds),
-          ...settings,
-        })
+    redaction === undefined ? { containing: [], unredactable: [] } : after.leaks
   const secretsPresent = [
     ...new Set(leaks.containing.map((leak) => leak.fragmentSha256)),
   ].toSorted((left, right) => left.localeCompare(right))

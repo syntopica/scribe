@@ -12,14 +12,18 @@ export const createPlanKnownSegmentTask = (
   const redactKnown = createKnownSecretRedactor(context.values)
   return async (location: ConversationArchiveSegmentLocation) => {
     const holding: string[] = []
-    await forEachConversationArchiveSegmentEntry(location, (entry) => {
-      const { fragmentSha256, record } = entry
-      if (!context.clean.has(fragmentSha256)) return
-      const holds = context.rewritten.has(fragmentSha256)
-        ? redactConversationRecord(record, redactKnown) !== record
-        : holdsKnownSecret(record, redactKnown)
-      if (holds) holding.push(fragmentSha256)
-    })
+    await forEachConversationArchiveSegmentEntry(
+      location,
+      (entry) => {
+        const { fragmentSha256, record } = entry
+        if (!context.clean.has(fragmentSha256)) return
+        const holds = context.rewritten.has(fragmentSha256)
+          ? redactConversationRecord(record, redactKnown) !== record
+          : holdsKnownSecret(record, redactKnown)
+        if (holds) holding.push(fragmentSha256)
+      },
+      { wanted: context.clean },
+    )
     return holding
   }
 }

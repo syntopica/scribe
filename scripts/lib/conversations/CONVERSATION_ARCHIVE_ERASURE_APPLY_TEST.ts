@@ -30,7 +30,6 @@ void test('an erasure seals a generation without the fragment and selects nothin
     root,
     plan,
     createdAt: '2026-10-11T12:01:00.000Z',
-    buckets: 2,
   })
   assert.equal(applied.fragmentsRemoved, 1)
   assert.equal(applied.fragmentsKept, 3)
@@ -50,7 +49,7 @@ void test('an erasure seals a generation without the fragment and selects nothin
   assert.equal(verified.fragmentsBefore, 4)
   assert.equal(verified.fragmentsAfter, 3)
 
-  // The captured segment was folded into the new base, and its host with it.
+  // The captured segment became a base segment, and its host came with it.
   await activateConversationArchiveGeneration({
     root,
     generationId: applied.generationId,

@@ -5,25 +5,31 @@ import type { ConversationRecordPatternRedaction } from './types/ConversationRec
 
 /**
  * Run the pattern redactor once over one record's title, workspace and events,
- * and keep everything a plan asks of that run.
+ * and keep everything a later pass asks of that run.
  *
  * `redactions` is what `redactConversationRecord` counts without known values,
- * `secrets` is `listRecordRedactedSecrets`, and `rewritten` says a text changed.
+ * `secrets` is `listRecordRedactedSecrets`, `rewritten` says a text changed,
+ * and `patterned` lets `redactPlannedConversationRecord` leave the patterns,
+ * the costly part of a redaction, out of every other event.
  */
 export const readConversationRecordPatternRedaction = (
   record: ConversationRecord,
 ): ConversationRecordPatternRedaction => {
   let redactions = 0
   let rewritten = false
+  const patterned: number[] = []
   const secrets = [
+    ...record.events.map((event) => event.text),
     record.title,
     record.workspace ?? '',
-    ...record.events.map((event) => event.text),
-  ].flatMap((text) => {
+  ].flatMap((text, index) => {
     const redacted = redactSensitiveText(text)
+    const changed = redacted.text !== text
     redactions += redacted.redactions
-    rewritten ||= redacted.text !== text
+    rewritten ||= changed
+    if ((changed || redacted.redactions > 0) && index < record.events.length)
+      patterned.push(index)
     return listRedactedSecrets(text, redacted.text)
   })
-  return { redactions, rewritten, secrets }
+  return { redactions, rewritten, secrets, patterned }
 }
