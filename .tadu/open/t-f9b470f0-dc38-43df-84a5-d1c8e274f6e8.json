@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f9b470f0-dc38-43df-84a5-d1c8e274f6e8",
+  "title": "Redact the value of a PHP define that names a credential",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-30",
+  "related": [
+    "t-b5db62c8-4b2c-4da1-8c36-b73ebaaeea9e"
+  ],
+  "notes": [
+    "Observation (2026-12-30): the capture leaves the value of define('DB_PASSWORD', '...') and of the eight WordPress key and salt defines in clear, because the name and the value are separated by a comma. AUTH_SALT='...' is left too: SALT is not a credential word. The forms 'password' => '...' and $db_password = '...' are redacted. Checked with invented values on e94b632.",
+    "The active archive generation holds about 90 such values, tests and examples included. Fix this before the next archive rewrite, so that one rewrite is enough. WP_CACHE_KEY_SALT is a cache prefix and must stay readable."
+  ],
+  "done_when": [
+    "A test shows that a define of a password, key, secret, token or salt name loses its value in both quote styles, escaped JSON included, and that WP_CACHE_KEY_SALT and define('WP_DEBUG', true) are unchanged."
+  ]
+}

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8015c00a-ef3d-4320-890a-99d946a16ff2",
   "title": "Verify historical credential removal under segment erasure",
-  "state": "pending",
+  "state": "blocked",
   "category": "conversations-export",
   "type": "bug",
   "priority": "high",
@@ -11,9 +11,11 @@
     "credential-safety"
   ],
   "created": "2026-12-26",
+  "blocker": "The archive owner must authorize the rewrite; first redact PHP defines during capture and compare the remaining login items, so that one rewrite is enough.",
   "notes": [
     "Atrium reported historic database credentials in archived material. New capture filters cannot remove previous copies. Scope affected sources privately, inventory retained versions, and verify a redacted dry-run plan and recovery before any separately authorized erasure. Never log values or identify the client publicly.",
-    "2026-12-26: Distinguish removal from the current checkout from revocation at the issuing service. Keep secret values out of the evidence."
+    "2026-12-26: Distinguish removal from the current checkout from revocation at the issuing service. Keep secret values out of the evidence.",
+    "2026-12-30: scoped privately; a dry-run plan ended without errors (30 conversations, 110 fragments, 0 unmatched, 0 unredactable) in 497 s. Retained versions: one generation on two computers, equal in all 1,207 files, an external copy with 39 files fewer, and one encrypted snapshot of 2026-12-28. Nothing was erased."
   ],
   "done_when": [
     "Verify the resulting access boundary with redacted metadata. For a rotation, check that the replacement works and the old credential no longer does."
