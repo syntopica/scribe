@@ -71,6 +71,8 @@ release.
 - The value of a PHP `define` whose name is a password, key, secret, token or
   salt is redacted, as in `wp-config.php`, and so is a salt such as `AUTH_SALT`
   in an assignment. `WP_CACHE_KEY_SALT` in a `define` stays readable.
+- A credential assigned to an array subscript, as in
+  `config['password'] = "..."`, is redacted.
 
 ## [0.1.0] - 2026-12-26
 

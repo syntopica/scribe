@@ -1,6 +1,10 @@
 /** Lines that hold no credential and must not change. */
 export const REDACTION_STAYING_LINES: readonly string[] = [
   'max_token = 4096',
+  "$row['password'] = $_POST['password'];",
+  "config['api_key'] = os.environ['API_KEY']",
+  "$settings['hash_salt'] = file_get_contents('/srv/salt1.txt');",
+  "$fields['password'] = '';",
   'password: str',
   'db_password: boolean;',
   'token_count: 12',
