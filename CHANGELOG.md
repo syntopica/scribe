@@ -76,6 +76,9 @@ release.
 - Credentials in Markdown tables are redacted: the cells under a header such as
   "Password" or "API token", and the cell after such a name. A password under
   eight characters stays.
+- The value after `config set` and a credential name (`wp`, `npm`, `redis-cli`),
+  of `--dbpass` and `--user_pass`, of SQL `IDENTIFIED BY` and `WITH PASSWORD`,
+  and of an XML element such as `<password>` is redacted.
 
 ## [0.1.0] - 2026-12-26
 

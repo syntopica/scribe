@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-bf0a4a0f-5edc-4cee-ad3a-b505f4a5f0cc",
   "title": "Redact passwords in wp config, IDENTIFIED BY and XML elements",
-  "state": "pending",
+  "state": "done",
   "category": "conversations-export",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-30",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "related": [
     "t-f9b470f0-dc38-43df-84a5-d1c8e274f6e8"
   ],
@@ -16,5 +20,10 @@
   ],
   "done_when": [
     "A test shows that each of the four forms loses its value and that a variable, a placeholder or an op:// reference in the same place stays."
+  ],
+  "closed": "2026-12-30",
+  "result": "Redact passwords in wp config, IDENTIFIED BY and XML elements",
+  "evidence": [
+    "COMMAND_AND_MARKUP_SECRETS_TEST: 30 tests pass for config set, --dbpass, --user_pass, IDENTIFIED BY, WITH PASSWORD, SET PASSWORD and XML elements; variables, placeholders, op:// references and property-list keys stay. 677 redaction tests pass."
   ]
 }

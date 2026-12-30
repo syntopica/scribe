@@ -51,6 +51,7 @@ import { REMOVED_SPAN_LABEL_LENGTH } from './constants/REMOVED_SPAN_LABEL_LENGTH
 import { SECRET_VARIABLE_WORD_PATTERN } from './constants/SECRET_VARIABLE_WORD_PATTERN'
 import { SPANISH_CREDENTIAL_NOUN_PATTERN } from './constants/SPANISH_CREDENTIAL_NOUN_PATTERN'
 import { SPANISH_TOKEN_LINKS } from './constants/SPANISH_TOKEN_LINKS'
+import { SQL_PASSWORD_PATTERN } from './constants/SQL_PASSWORD_PATTERN'
 import { SSHPASS_PASSWORD_PATTERN } from './constants/SSHPASS_PASSWORD_PATTERN'
 import { TOKEN_LEFT_EDGE } from './constants/TOKEN_LEFT_EDGE'
 import { TOKEN_RIGHT_EDGE } from './constants/TOKEN_RIGHT_EDGE'
@@ -60,6 +61,7 @@ import { URL_USER_PATTERN } from './constants/URL_USER_PATTERN'
 import { VALUE_JOINER_PATTERN } from './constants/VALUE_JOINER_PATTERN'
 import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { VENDOR_TOKEN_PATTERNS } from './constants/VENDOR_TOKEN_PATTERNS'
+import { XML_ELEMENT_PATTERN } from './constants/XML_ELEMENT_PATTERN'
 import { countBelow } from './countBelow'
 import { countOccurrences } from './countOccurrences'
 import { createKnownSecretRedactor } from './createKnownSecretRedactor'
@@ -87,6 +89,7 @@ import { isNonSecretValue } from './isNonSecretValue'
 import { isOpaqueTokenValue } from './isOpaqueTokenValue'
 import { isOrdinaryValueShape } from './isOrdinaryValueShape'
 import { isPasswordFlagMention } from './isPasswordFlagMention'
+import { isPasswordFlagName } from './isPasswordFlagName'
 import { isPasswordLabel } from './isPasswordLabel'
 import { isPasswordLiteral } from './isPasswordLiteral'
 import { isPasswordVariableName } from './isPasswordVariableName'
@@ -147,6 +150,8 @@ import { redactNamedSecretsInLine } from './redactNamedSecretsInLine'
 import { redactPrivateKeyBlocks } from './redactPrivateKeyBlocks'
 import { redactSensitiveText } from './redactSensitiveText'
 import { redactSensitiveTextOnce } from './redactSensitiveTextOnce'
+import { redactSqlPasswords } from './redactSqlPasswords'
+import { redactXmlElementSecrets } from './redactXmlElementSecrets'
 import { searchFrom } from './searchFrom'
 import { secretTableColumns } from './secretTableColumns'
 import { spanishLabelStart } from './spanishLabelStart'
@@ -266,6 +271,8 @@ export const conversationRedactorSha256 = () =>
       CURL_COMMAND_PATTERN,
       DATABASE_CLIENT_COMMAND_PATTERN,
       DATABASE_CLIENT_PASSWORD_PATTERN,
+      SQL_PASSWORD_PATTERN,
+      XML_ELEMENT_PATTERN,
       SSHPASS_PASSWORD_PATTERN,
       CURL_PASSWORD_PATTERN,
       CURL_USER_PATTERN,
@@ -293,6 +300,7 @@ export const conversationRedactorSha256 = () =>
       isNamedSecretLabel,
       isNamedValueSecret,
       isPasswordFlagMention,
+      isPasswordFlagName,
       isPasswordLabel,
       isPasswordLiteral,
       isPasswordVariableName,
@@ -307,6 +315,8 @@ export const conversationRedactorSha256 = () =>
       redactAtriumKeys,
       redactBasicAuthorization,
       redactCredentialFlags,
+      redactSqlPasswords,
+      redactXmlElementSecrets,
       redactCurlCommandPasswords,
       redactCurlUserPasswords,
       redactDatabaseClientPasswords,

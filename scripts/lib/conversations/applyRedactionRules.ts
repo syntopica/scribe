@@ -13,6 +13,8 @@ import { redactLabelledInlineSecrets } from './redactLabelledInlineSecrets'
 import { redactMarkdownTableSecrets } from './redactMarkdownTableSecrets'
 import { redactNamedSecrets } from './redactNamedSecrets'
 import { redactPrivateKeyBlocks } from './redactPrivateKeyBlocks'
+import { redactSqlPasswords } from './redactSqlPasswords'
+import { redactXmlElementSecrets } from './redactXmlElementSecrets'
 import type { RedactedText } from './types/RedactedText'
 
 /** Run every redaction rule over `input` once, in order. */
@@ -30,6 +32,8 @@ export const applyRedactionRules = (input: string): RedactedText => {
     redactCurlUserPasswords,
     redactCredentialFlags,
     redactDatabaseClientPasswords,
+    redactSqlPasswords,
+    redactXmlElementSecrets,
     ...GENERIC_TOKEN_PATTERNS.map(
       ([pattern, replacement]) =>
         (value: string) =>

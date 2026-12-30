@@ -2,7 +2,7 @@ import { JUDGED_VALUE_MAX_LENGTH } from './constants/JUDGED_VALUE_MAX_LENGTH'
 import { UNQUOTED_VALUE_PATTERN } from './constants/UNQUOTED_VALUE_PATTERN'
 import { VALUE_LINE_END_PATTERN } from './constants/VALUE_LINE_END_PATTERN'
 import { isCredentialValue } from './isCredentialValue'
-import { isPasswordLabel } from './isPasswordLabel'
+import { isPasswordFlagName } from './isPasswordFlagName'
 import { isPasswordLiteral } from './isPasswordLiteral'
 import { matchEndAt } from './matchEndAt'
 import { redactedValueEnd } from './redactedValueEnd'
@@ -18,7 +18,7 @@ export const credentialFlagValueEnd = (
     quote,
     unquoted: UNQUOTED_VALUE_PATTERN,
     isSecret: (value, quoted, end) => {
-      if (isPasswordLabel(name))
+      if (isPasswordFlagName(name))
         return isPasswordLiteral(text, value, quoted, end)
       return isCredentialValue(value, {
         password: false,
