@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { countSharedRedactedText } from './countSharedRedactedText'
 import { recordWithEvents } from './fixtures/recordWithEvents'
 import { userMessageEvent } from './fixtures/userMessageEvent'
-import { isRedactionOfSameText } from './isRedactionOfSameText'
 import { isRedactionOfText } from './isRedactionOfText'
 import { keepArchivedRedactions } from './keepArchivedRedactions'
 
@@ -141,34 +141,52 @@ void test('two redactions are of the same text only when their plain parts line 
   const marker = '[REDACTED:secret]'
   const long = 'x'.repeat(3000)
   assert.ok(
-    isRedactionOfSameText(
+    countSharedRedactedText(
       `one ${marker} three four five`,
       `one two ${marker} four five`,
     ),
   )
   assert.ok(
-    !isRedactionOfSameText(
+    !countSharedRedactedText(
       `one ${marker} three four five`,
       `one two ${marker} other five`,
     ),
   )
   // One long line of JSON is compared by the breaks written in it.
   assert.ok(
-    isRedactionOfSameText(
+    countSharedRedactedText(
       `${long}\\n| key | \`${marker}\` |\\n| key | ${marker} |\\n${long}`,
       `${long}\\n| key | ${marker} |\\n| key | kestrel |\\n${long}`,
     ),
   )
   // Only hides more, has other lines, or shares too little to tell.
-  assert.ok(!isRedactionOfSameText('one two three four', `one ${marker} four`))
   assert.ok(
-    !isRedactionOfSameText(`one two three ${marker}`, 'one two three\nfour'),
+    !countSharedRedactedText('one two three four', `one ${marker} four`),
   )
-  assert.ok(!isRedactionOfSameText(`one two ${marker}`, `${marker} three`))
   assert.ok(
-    !isRedactionOfSameText(
+    !countSharedRedactedText(`one two three ${marker}`, 'one two three\nfour'),
+  )
+  assert.ok(!countSharedRedactedText(`one two ${marker}`, `${marker} three`))
+  assert.ok(
+    !countSharedRedactedText(
       `${long} a ${marker} b c`,
       `${long} a kestrel ${marker} d`,
     ),
+  )
+})
+
+void test('a looser match does not take the event of an exact one', () => {
+  const marker = '[REDACTED:secret]'
+  const loose = `the first word was \`${marker}\` and then came ${marker} in the list`
+  const exact = `the first word was ${marker} and then came ${marker} in the list`
+  const shown = `the first word was ${marker} and then came kestrel in the list`
+  const archived = recordWithEvents([
+    userMessageEvent('loose', loose),
+    userMessageEvent('exact', exact),
+  ])
+  const captured = recordWithEvents([userMessageEvent('new', shown)])
+  assert.deepEqual(
+    keepArchivedRedactions(captured, archived).events.map(({ id }) => id),
+    ['exact'],
   )
 })
