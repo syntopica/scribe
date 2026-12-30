@@ -1,4 +1,5 @@
 import { CREDENTIAL_WORD_PATTERN } from './constants/CREDENTIAL_WORD_PATTERN'
+import { TABLE_ROW_PREFIX_PATTERN } from './constants/TABLE_ROW_PREFIX_PATTERN'
 import { isSecretTableCell } from './isSecretTableCell'
 import { isSecretTableLabel } from './isSecretTableLabel'
 import { isTableSeparatorRow } from './isTableSeparatorRow'
@@ -10,8 +11,10 @@ import type { RedactedText } from './types/RedactedText'
  * names one, and the cell after a name, as in `| Password | ... |`.
  *
  * Rows are split at escaped newlines too, since a tool result often holds a
- * whole table as one JSON string. Outside a table with a header, only a line
- * that opens with a pipe is a row: `cat token | tool` is a command.
+ * whole table as one JSON string. Columns are counted from the opening pipe,
+ * which each row of a table may have or leave out. Outside a table with a
+ * header, only a line that opens with a pipe is a row: `cat token | tool` is a
+ * command.
  */
 export const redactMarkdownTableSecrets = (input: string): RedactedText => {
   if (!input.includes('|') || !CREDENTIAL_WORD_PATTERN.test(input))
@@ -19,7 +22,7 @@ export const redactMarkdownTableSecrets = (input: string): RedactedText => {
   let redactions = 0
   let columns: ReadonlyMap<number, string> | undefined
   // The odd parts are the line breaks.
-  const parts = input.split(/(\n|(?<!\\)\\+n)/u)
+  const parts = input.split(/(\r?\n|(?<!\\)(?:\\+r)?\\+n)/u)
   const rows = parts.map((part, index) => {
     if (index % 2 === 1) return part
     const cells = part.split(/(?<!\\)\|/u)
@@ -30,15 +33,22 @@ export const redactMarkdownTableSecrets = (input: string): RedactedText => {
     const next = (parts[index + 2] ?? '').split(/(?<!\\)\|/u)
     // A row of single dashes further down is a row of empty values.
     const isHeader = columns === undefined && isTableSeparatorRow(next)
-    if (isHeader) columns = secretTableColumns(cells)
-    if (columns === undefined && !/^[\s\uFFFF]*\|/u.test(part)) return part
+    const opensWithPipe =
+      TABLE_ROW_PREFIX_PATTERN.test(cells[0] ?? '') ||
+      // Other text before a header, as in `Access: | Site | Password |`.
+      (isHeader &&
+        TABLE_ROW_PREFIX_PATTERN.test(next[0] ?? '') &&
+        cells.length >= next.length)
+    const first = opensWithPipe ? 1 : 0
+    if (isHeader) columns = secretTableColumns(cells.slice(first))
+    if (columns === undefined && !opensWithPipe) return part
     const underHeader = isHeader ? undefined : columns
     return cells
       .map((cell, position) => {
         const before = cells[position - 1] ?? ''
         const label = isSecretTableLabel(before)
           ? before
-          : underHeader?.get(position)
+          : underHeader?.get(position - first)
         if (label === undefined || !isSecretTableCell(cell, label)) return cell
         redactions++
         return cell.replace(/\S(?:.*\S)?/su, '[REDACTED:secret]')

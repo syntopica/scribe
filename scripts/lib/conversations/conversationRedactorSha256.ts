@@ -53,6 +53,7 @@ import { SPANISH_CREDENTIAL_NOUN_PATTERN } from './constants/SPANISH_CREDENTIAL_
 import { SPANISH_TOKEN_LINKS } from './constants/SPANISH_TOKEN_LINKS'
 import { SQL_PASSWORD_PATTERN } from './constants/SQL_PASSWORD_PATTERN'
 import { SSHPASS_PASSWORD_PATTERN } from './constants/SSHPASS_PASSWORD_PATTERN'
+import { TABLE_ROW_PREFIX_PATTERN } from './constants/TABLE_ROW_PREFIX_PATTERN'
 import { TOKEN_LEFT_EDGE } from './constants/TOKEN_LEFT_EDGE'
 import { TOKEN_RIGHT_EDGE } from './constants/TOKEN_RIGHT_EDGE'
 import { UNQUOTED_VALUE_CHARACTER } from './constants/UNQUOTED_VALUE_CHARACTER'
@@ -156,6 +157,7 @@ import { searchFrom } from './searchFrom'
 import { secretTableColumns } from './secretTableColumns'
 import { spanishLabelStart } from './spanishLabelStart'
 import { splitNameWords } from './splitNameWords'
+import { sqlPasswordEnd } from './sqlPasswordEnd'
 import { textBefore } from './textBefore'
 import { trimConversationQuotes } from './trimConversationQuotes'
 import { trimTrailing } from './trimTrailing'
@@ -273,6 +275,7 @@ export const conversationRedactorSha256 = () =>
       DATABASE_CLIENT_PASSWORD_PATTERN,
       SQL_PASSWORD_PATTERN,
       XML_ELEMENT_PATTERN,
+      TABLE_ROW_PREFIX_PATTERN,
       SSHPASS_PASSWORD_PATTERN,
       CURL_PASSWORD_PATTERN,
       CURL_USER_PATTERN,
@@ -316,6 +319,7 @@ export const conversationRedactorSha256 = () =>
       redactBasicAuthorization,
       redactCredentialFlags,
       redactSqlPasswords,
+      sqlPasswordEnd,
       redactXmlElementSecrets,
       redactCurlCommandPasswords,
       redactCurlUserPasswords,

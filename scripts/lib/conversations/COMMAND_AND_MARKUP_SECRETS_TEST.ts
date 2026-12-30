@@ -7,6 +7,13 @@ for (const line of [
   'wp config set DB_PASSWORD {v}',
   "wp config set DB_PASSWORD '{v}' --raw",
   'npm config set _authToken {v}',
+  'wp config  set --path=/srv/shop12345 --raw DB_PASSWORD {v}',
+  `wp config set "DB_PASSWORD" '{v}'`,
+  "ALTER USER shop PASSWORD '{v}';",
+  "CREATE ROLE shop12345 SUPERUSER\n  PASSWORD  '{v}';",
+  String.raw`{"sql":"ALTER ROLE a\nWITH PASSWORD '{v}';"}`,
+  "ALTER USER a IDENTIFIED BY 'it''s{v}''x';",
+  "ALTER USER a IDENTIFIED BY '''{v}';",
   'redis-cli CONFIG SET requirepass {v}',
   'wp config create --dbname=shop --dbpass={v} --dbhost=db1',
   'wp user create bob bob@example.invalid --user_pass={v}',
@@ -21,12 +28,24 @@ for (const line of [
   '<oauth:client_secret>{v}</oauth:client_secret>',
 ])
   void test(`hides only the credential: ${line}`, () => {
-    const text = line.replace('{v}', '[REDACTED:secret]')
+    const text = line.replace(
+      /(?:it''s|(?<=')'')?\{v\}(?:''x)?/u,
+      '[REDACTED:secret]',
+    )
     assert.deepEqual(redactSensitiveText(line.replace('{v}', V)), {
       text,
       redactions: 1,
     })
     assert.deepEqual(redactSensitiveText(text), { text, redactions: 0 })
+  })
+
+for (const value of ['abc123', '$ecret&V1', '<x1y2z3'])
+  void test(`a password element loses ${value}`, () => {
+    assert.equal(
+      redactSensitiveText(`<password>${value.replace('<', '&lt;')}</password>`)
+        .text,
+      '<password>[REDACTED:secret]</password>',
+    )
   })
 
 for (const text of [
@@ -39,6 +58,7 @@ for (const text of [
   "IDENTIFIED BY '<password>'",
   "ALTER ROLE a WITH PASSWORD '${DB_PASSWORD}';",
   "ALTER ROLE a WITH PASSWORD 'op://Vault/Item/password';",
+  "IDENTIFIED BY ''",
   'A user identified by email12345',
   '<password>${env.DB_PASSWORD}</password>',
   '<password>op://Vault/Item/password</password>',

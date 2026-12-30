@@ -5,26 +5,38 @@ import { isReferenceValueAt } from './isReferenceValueAt'
 
 /**
  * Whether a table cell under or beside the credential name `label` holds a
- * credential rather than a reference, a note or a plain word.
+ * credential rather than a reference, a note or plain words.
  *
- * A cell in a code span is one value. In any other each word is judged, and
- * only one alone in its cell is read as a password, unless it is a plain word
- * such as "Required".
+ * Each code span is one value and may hold spaces; elsewhere each word is
+ * judged, so a password with a note beside it is found too.
  */
 export const isSecretTableCell = (cell: string, label: string) => {
+  const password = isPasswordLabel(label.replaceAll(/[*`:]/gu, '').trim())
   const content = cell.trim().replaceAll(/^\*\*|\*\*$/gu, '')
-  const code = /^(?<fence>`+)(?<value>[^`]+)\k<fence>$/u.exec(content)
-  const value = code?.groups?.['value']?.trim() ?? content
-  if (QUOTED_REFERENCE_PATTERN.test(value)) return false
-  const quoted = code !== null
-  const words = quoted ? [value] : value.split(/[\s`]+/u)
-  const password =
-    isPasswordLabel(label.replaceAll(/[*`:]/gu, '').trim()) &&
-    (quoted ||
-      (words.length === 1 && !/^\p{L}\p{Ll}*(?:-\p{Ll}+)*$/u.test(value)))
-  return words.some(
-    (word) =>
-      !isReferenceValueAt(word, 0) &&
-      isCredentialValue(word, { quoted, password, delimited: password }),
-  )
+  // Splitting at a group leaves the code spans at the odd places.
+  return content.split(/`([^`]+)`/u).some((part, index) => {
+    if (index % 2 === 1)
+      return (
+        !QUOTED_REFERENCE_PATTERN.test(part.trim()) &&
+        isCredentialValue(part, { quoted: true, password, delimited: password })
+      )
+    if (/^<[^<>]*>$/u.test(part.trim())) return false
+    const words = part
+      // The vault and the item of a reference may hold spaces, its field not.
+      .replaceAll(/op:\/\/[^/]+\/[^/]+(?:\/[^\s/]+)+/gu, ' ')
+      .split(/[\s`]+/u)
+      .filter(Boolean)
+    return words.some(
+      (word) =>
+        // The dashes under a header, or a masked value.
+        /[\p{L}\p{N}]/u.test(word) &&
+        !isReferenceValueAt(word, 0) &&
+        !(password && /^\(?\p{L}\p{Ll}*(?:-\p{Ll}+)*[),.;:]*$/u.test(word)) &&
+        isCredentialValue(word, {
+          quoted: false,
+          password,
+          delimited: password && words.length === 1,
+        }),
+    )
+  })
 }

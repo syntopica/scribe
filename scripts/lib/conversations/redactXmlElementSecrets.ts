@@ -3,6 +3,7 @@ import { XML_ELEMENT_PATTERN } from './constants/XML_ELEMENT_PATTERN'
 import { isCredentialValue } from './isCredentialValue'
 import { isNamedSecretLabel } from './isNamedSecretLabel'
 import { isPasswordLabel } from './isPasswordLabel'
+import { isPasswordLiteral } from './isPasswordLiteral'
 import { isReferenceValueAt } from './isReferenceValueAt'
 import { redactMatchedValues } from './redactMatchedValues'
 import type { RedactedText } from './types/RedactedText'
@@ -14,18 +15,17 @@ import type { RedactedText } from './types/RedactedText'
 export const redactXmlElementSecrets = (input: string): RedactedText =>
   redactMatchedValues(input, XML_ELEMENT_PATTERN, (match, valueStart) => {
     const { name = '', value = '' } = match.groups ?? {}
-    const password = isPasswordLabel(name)
-    const isSecret =
-      !/^keys?$/iu.test(name) &&
-      isNamedSecretLabel(name) &&
-      !QUOTED_REFERENCE_PATTERN.test(value) &&
-      // A build property, such as `${env.DB_PASSWORD}`.
-      !/^\$\{[^{}]*\}$/u.test(value) &&
-      !isReferenceValueAt(value, 0) &&
-      isCredentialValue(value, {
-        password,
-        quoted: false,
-        delimited: password,
-      })
+    if (/^keys?$/iu.test(name) || !isNamedSecretLabel(name)) return undefined
+    // The second form is a build property, such as `${env.DB_PASSWORD}`.
+    if (QUOTED_REFERENCE_PATTERN.test(value) || /^\$\{[^{}]*\}$/u.test(value))
+      return undefined
+    const isSecret = isPasswordLabel(name)
+      ? isPasswordLiteral(value, value, true, value.length)
+      : !isReferenceValueAt(value, 0) &&
+        isCredentialValue(value, {
+          password: false,
+          quoted: false,
+          delimited: false,
+        })
     return isSecret ? valueStart : undefined
   })

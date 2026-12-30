@@ -12,6 +12,14 @@ for (const table of [
   '| Secret | Value |\n|---|---|\n| STRIPE_LIVE | {v} |',
   '| Field | Value |\n|---|---|\n| User | admin12345 |\n| Password | {v} |',
   '| Password | {v} |',
+  String.raw`{"t":"| Site | Password |\r\n|---|---|\r\n| shop12345 | {v} |\r\n"}`,
+  'Site | Password\n---|---\n| shop12345 | {v} |',
+  '| Site | Password |\n|---|---|\nshop12345 | {v}',
+  'Access: | Site | Password |\n|---|---|\n| shop12345 | {v} |',
+  '12\t| Password | {v} |',
+  '   12→| Password | {v} |',
+  '> | Password | {v} |',
+  '{"t":"| Password | {v} |"}',
   '| Site | Password | Notes |\n|---|---|---|\n| shop | {v} | - |\n| - | - | - |\n| mail | {v} | info12345 |',
   '| **API key** | `{v}` |',
   '| Password | {v} |\n|---|---|\n| User | admin12345 |',
@@ -31,7 +39,14 @@ for (const table of [
 
 void test('a password in a code span may hold spaces and an escaped pipe', () => {
   const head = '| Site | Password |\n|---|---|\n| shop | '
-  for (const value of [`\`one ${V} two\``, `\`one\\|${V}\``, '`kettleshelf`'])
+  for (const value of [
+    `\`one ${V} two\``,
+    `\`one\\|${V}\``,
+    '`kettleshelf`',
+    '`kettleshelf` (old)',
+    'Kettle!Shelf (old)',
+    `op://Vault/Item/password ${V}`,
+  ])
     assert.equal(
       redactSensitiveText(`${head}${value} |`).text,
       `${head}[REDACTED:secret] |`,
@@ -43,6 +58,9 @@ for (const text of [
   '| Site | Password |\n|---|---|\n| shop | `op://Invented Vault/Item 12345/password` |',
   '| Site | Password |\n|---|---|\n| shop | $DB_PASSWORD |\n| mail | <your-password> |\n| blog | |',
   '| Field | Password |\n|---|---|\n| shop | Required |\n| mail | read-only |\n| blog | rotated yesterday, see the vault |',
+  '| Site | Password |\n|---|---|\n| shop | op://Invented Vault/Item 12345/password (new) |',
+  '| Site | Password |\n|---|---|\n| shop | <ask the owner> |',
+  '| Site | Password     |\n| ---- | ------------ |\n| shop | ************ |',
   '| Name | Token |\n|---|---|\n| shop | STRIPE_API_KEY_2 |\n| mail | process.env.API_KEY2 |',
   '| Model | Tokens |\n|---|---|\n| small | 128000 |',
   '| Key | Value |\n|---|---|\n| color | blue12345 |',
