@@ -28,6 +28,8 @@ release.
 
 ### Fixed
 
+- A new capture no longer puts a removed value back when today's patterns hide
+  more than the archive in one place of a message and less in another.
 - Acknowledging a delivery no longer removes a pending mark that a sync or
   capture wrote while the slice was being compared.
 - Importing the same export twice no longer replaces the backup of what came

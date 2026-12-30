@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { recordWithEvents } from './fixtures/recordWithEvents'
 import { userMessageEvent } from './fixtures/userMessageEvent'
+import { isRedactionOfSameText } from './isRedactionOfSameText'
 import { isRedactionOfText } from './isRedactionOfText'
 import { keepArchivedRedactions } from './keepArchivedRedactions'
 
@@ -114,4 +115,60 @@ void test('tool output archived as the user is recognized', () => {
     archived,
   ).events
   assert.equal(kept?.text, archived.events[0]?.text)
+})
+
+void test('an event that hides more in one place and less in another keeps the archived redaction', () => {
+  const marker = '[REDACTED:secret]'
+  const archived = recordWithEvents([
+    userMessageEvent(
+      'old',
+      `the first word was \`${marker}\`, then came\na line with \`${marker}\`, or \`${marker}\` at its end`,
+    ),
+  ])
+  const captured = recordWithEvents([
+    userMessageEvent(
+      'new',
+      `the first word was ${marker}, then came\na line with ${marker} or \`kestrel\` at its end`,
+    ),
+  ])
+  assert.deepEqual(
+    keepArchivedRedactions(captured, archived).events,
+    archived.events,
+  )
+})
+
+void test('two redactions are of the same text only when their plain parts line up', () => {
+  const marker = '[REDACTED:secret]'
+  const long = 'x'.repeat(3000)
+  assert.ok(
+    isRedactionOfSameText(
+      `one ${marker} three four five`,
+      `one two ${marker} four five`,
+    ),
+  )
+  assert.ok(
+    !isRedactionOfSameText(
+      `one ${marker} three four five`,
+      `one two ${marker} other five`,
+    ),
+  )
+  // One long line of JSON is compared by the breaks written in it.
+  assert.ok(
+    isRedactionOfSameText(
+      `${long}\\n| key | \`${marker}\` |\\n| key | ${marker} |\\n${long}`,
+      `${long}\\n| key | ${marker} |\\n| key | kestrel |\\n${long}`,
+    ),
+  )
+  // Only hides more, has other lines, or shares too little to tell.
+  assert.ok(!isRedactionOfSameText('one two three four', `one ${marker} four`))
+  assert.ok(
+    !isRedactionOfSameText(`one two three ${marker}`, 'one two three\nfour'),
+  )
+  assert.ok(!isRedactionOfSameText(`one two ${marker}`, `${marker} three`))
+  assert.ok(
+    !isRedactionOfSameText(
+      `${long} a ${marker} b c`,
+      `${long} a kestrel ${marker} d`,
+    ),
+  )
 })
