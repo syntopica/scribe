@@ -1,0 +1,13 @@
+{
+  "tadu": 2,
+  "id": "t-14952976-8e9a-461d-a098-1421f868fd41",
+  "title": "Handle SQLite contention during capture materialization and segment inventory",
+  "state": "pending",
+  "category": "conversations-export",
+  "type": "bug",
+  "priority": "high",
+  "created": "2026-12-31",
+  "notes": [
+    "2026-12-31 19:57 CET. Atrium refresh stopped at capture with ERR_SQLITE_ERROR 5 database is locked in ConversationArchiveState.materialize. A concurrent segments-inventory process held the same archive-index.sqlite3 open. Reproduce with concurrent inventory and capture in a synthetic store and check transaction upgrade contention before choosing serialization or bounded retry."
+  ]
+}
